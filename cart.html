@@ -232,7 +232,7 @@
         <h2>الملخّص</h2>
         <div class="sum-row"><span class="muted">عدد القطع</span><span id="sumCount">0</span></div>
         <div class="sum-row"><span class="muted">المجموع الفرعي</span><span id="sumSubtotal">0 د.ع</span></div>
-        <div class="sum-row"><span class="muted">التوصيل</span><span>يُحسب لاحقًا</span></div>
+        <div class="sum-row"><span class="muted">التوصيل</span><span>مجاني</span></div>
         <div class="sum-divider"></div>
         <div class="sum-total"><span>الإجمالي</span><span id="sumTotal">0 د.ع</span></div>
         <button type="button" class="checkout-btn" id="checkout">إتمام الطلب</button>
@@ -376,7 +376,7 @@
     // ===== الدفع الإلكتروني (بوابة Qi) =====
     // "off": بدون دفع (كما كان) · "test": الدفع لمن فعّل وضع الاختبار فقط · "live": الدفع لكل العملاء
     // تفعيل وضع الاختبار على جهازك: افتح payment.html?enable_test=1 (وللإلغاء ?enable_test=0)
-    const PAY_MODE = "test";
+    const PAY_MODE = "live";
     const PAY_URL = SUPABASE_URL + "/functions/v1/qi-gateway-pay";
     const PAY_PENDING_KEY = "qadah_pay_pending";
     function payEnabled() {
