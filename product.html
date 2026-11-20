@@ -223,7 +223,7 @@
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 6h16v12H4zM8 10h8M8 14h5"/></svg>
             <div><b>بطاقة بكلماتك</b><span>اكتب رسالتك للمستلم عند إتمام الطلب، ونرفقها مع الهدية.</span></div></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>
-            <div><b>سؤال عن هذه الهدية؟</b><span><a id="waLink" href="https://wa.me/9647754549417" target="_blank" rel="noopener">راسلنا على واتساب</a></span></div></li>
+            <div><b>سؤال عن هذه الهدية؟</b><span><a id="waLink" href="https://wa.me/9647766547149" target="_blank" rel="noopener">راسلنا على واتساب</a></span></div></li>
         </ul>
 
         <div class="desc" id="pDescWrap" hidden><h2>عن الهدية</h2><p id="pNote"></p></div>
@@ -257,7 +257,7 @@
         </div>
         <div>
           <h3>المساعدة</h3>
-          <ul><li><a href="https://wa.me/9647754549417" target="_blank" rel="noopener">واتساب</a></li><li><a href="privacy.html">سياسة الخصوصية</a></li></ul>
+          <ul><li><a href="https://wa.me/9647766547149" target="_blank" rel="noopener">واتساب</a></li><li><a href="tel:+9647766547149">اتصل بنا</a></li><li><a href="privacy.html">سياسة الخصوصية</a></li></ul>
         </div>
       </div>
       <div class="foot-legal"><span>Al Hanoot for General Trading</span><span>© قدّاح</span></div>
@@ -324,7 +324,7 @@
     $("pPrice").innerHTML = `${money(p.price)} <small>د.ع</small>`;
     if (p.note && String(p.note).trim()){ $("pNote").textContent = p.note; $("pDescWrap").hidden = false; }
     $("pCode").textContent = p.code != null ? "رقم الهدية: " + p.code : "";
-    $("waLink").href = "https://wa.me/9647754549417?text=" + encodeURIComponent("مرحباً، عندي سؤال عن: " + (p.name_ar || "") + (p.code != null ? " (رقم " + p.code + ")" : ""));
+    $("waLink").href = "https://wa.me/9647766547149?text=" + encodeURIComponent("مرحباً، عندي سؤال عن: " + (p.name_ar || "") + (p.code != null ? " (رقم " + p.code + ")" : ""));
 
     const wished = readWish().includes(p.id);
     $("wishBtn").setAttribute("aria-pressed", wished);
