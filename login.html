@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>قدّاح · الدخول</title>
+<meta name="robots" content="noindex" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --navy:#01183a; --navy-dark:#000f28;
+    --rose:#dca096; --rose-strong:#c98578; --rose-soft:#f4e4df;
+    --cream-page:#fbf6ee; --cream:#f5ede0; --card:#fffdfa;
+    --ink:#24303c; --muted:#8f8781; --line:#ece2d4;
+    --shadow:0 14px 34px rgba(1,24,58,.08);
+    --radius:18px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body{ font-family:"Tajawal", system-ui, sans-serif; background:var(--cream-page);
+    color:var(--ink); line-height:1.7; min-height:100vh; }
+  a { color: inherit; text-decoration: none; }
+
+  /* ===== ترويسة وفوتر موحّدة (نفس الصفحة الرئيسية) ===== */
+  .latin{ font-family:"Cormorant Garamond", Georgia, serif; letter-spacing:4px; font-weight:600; color:#b0705f; direction:ltr; unicode-bidi:isolate; }
+  .hwrap{ max-width:1240px; margin:0 auto; padding:0 24px; }
+  .deliverbar{ background:var(--navy); color:var(--cream); text-align:center; font-size:13px; font-weight:500; padding:9px 16px; }
+  .site-head{ background:var(--cream); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:30; }
+  .head-inner{ display:flex; align-items:center; gap:28px; height:76px; }
+  .brand{ display:flex; align-items:center; gap:10px; flex-shrink:0; }
+  .brand__icon{ width:44px; height:44px; object-fit:contain; }
+  .brand__text{ display:flex; flex-direction:column; align-items:center; line-height:1; }
+  .brand__ar{ font-weight:800; font-size:26px; color:var(--navy); }
+  .brand__en{ font-family:"Cormorant Garamond", Georgia, serif; font-size:12px; font-weight:600; color:#b0705f; letter-spacing:5px; margin-top:4px; }
+  .head-nav{ flex:1; display:flex; gap:26px; font-weight:700; font-size:15px; color:var(--navy); }
+  .head-nav a{ padding:8px 0; border-bottom:2px solid transparent; transition:border-color .15s; }
+  .head-nav a:hover{ border-color:var(--rose); }
+  .head-actions{ display:flex; align-items:center; gap:4px; margin-inline-start:auto; }
+  .icon-btn{ position:relative; width:44px; height:44px; border-radius:12px; display:inline-flex; align-items:center; justify-content:center; color:var(--navy); }
+  .icon-btn:hover{ background:rgba(1,24,58,.05); }
+  .icon-btn svg{ width:22px; height:22px; }
+  .cart-btn{ height:44px; padding:0 16px; border-radius:12px; background:var(--navy); color:var(--cream);
+    display:inline-flex; align-items:center; gap:8px; font-weight:700; font-size:14px; margin-inline-start:8px; }
+  .cart-btn svg{ width:19px; height:19px; }
+  .cart-btn:hover{ background:var(--navy-dark); }
+  .cart-btn b{ background:var(--rose); color:var(--navy); min-width:20px; height:20px; padding:0 6px; border-radius:999px;
+    font-size:12px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; }
+  .site-foot{ background:var(--navy); color:var(--cream); margin-top:40px; padding:44px 0 26px; }
+  .foot-grid{ display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:40px; }
+  .foot-brand{ font-size:28px; font-weight:800; }
+  .foot-grid h3{ color:var(--rose); font-size:15px; font-weight:800; margin:0 0 12px; }
+  .foot-grid ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; font-size:15px; }
+  .foot-grid a:hover{ color:var(--rose); }
+  .foot-legal{ border-top:1px solid rgba(251,246,238,.15); margin-top:30px; padding-top:16px; font-size:13px; color:#d9d2c8; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  @media (max-width:1080px){ .head-nav{ display:none; } }
+  @media (max-width:820px){ .foot-grid{ grid-template-columns:1fr 1fr; } .foot-grid > div:first-child{ grid-column:1 / -1; } }
+  @media (max-width:560px){
+    .hwrap{ padding:0 16px; } .head-inner{ height:64px; gap:8px; }
+    .brand__icon{ width:36px; height:36px; } .brand__ar{ font-size:22px; }
+    .cart-btn span{ display:none; } .cart-btn{ padding:0 12px; }
+    .foot-legal{ flex-direction:column; }
+  }
+
+  /* Layout */
+  .wrap { max-width:1040px; margin:0 auto; padding:30px 22px 70px; }
+  h1.page-title { font-size:26px; font-weight:800; margin:0 0 22px; color:var(--navy); }
+  .grid { display:grid; grid-template-columns:1fr 320px; gap:32px; align-items:start; }
+
+  /* Cart lines */
+  .lines { display:flex; flex-direction:column; gap:14px; }
+  .line { display:grid; grid-template-columns:92px 1fr auto; gap:16px; background:var(--card);
+    border:1px solid var(--line); border-radius:14px; padding:14px; align-items:center; }
+  .line img { width:92px; height:92px; object-fit:cover; border-radius:10px; display:block; }
+  .line .info { min-width:0; }
+  .line .name { font-weight:800; font-size:17px; margin:0 0 4px; color:var(--navy); }
+  .line .unit { font-size:14px; color:var(--muted); margin:0 0 10px; }
+  .line .controls { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .qty { display:inline-flex; align-items:center; border:1px solid var(--line);
+    border-radius:10px; background:var(--cream); overflow:hidden; }
+  .qty button { width:36px; height:40px; border:0; background:transparent; font-size:20px;
+    color:var(--navy); cursor:pointer; font-family:inherit; transition:background .12s ease; }
+  .qty button:hover { background:rgba(1,24,58,.06); }
+  .qty span { min-width:38px; text-align:center; font-weight:700; }
+  .remove { border:0; background:transparent; color:var(--muted); cursor:pointer;
+    font-family:inherit; font-size:14px; font-weight:500; padding:4px 6px; border-radius:8px; }
+  .remove:hover { color:var(--navy); background:rgba(1,24,58,.06); }
+  .line .line-total { font-weight:800; font-size:17px; color:var(--navy); white-space:nowrap; text-align:left; }
+
+  /* Summary */
+  .summary { background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px; box-shadow:var(--shadow); position:sticky; top:20px; }
+  .summary h2 { font-size:18px; margin:0 0 16px; color:var(--navy); }
+  .sum-row { display:flex; justify-content:space-between; font-size:15px; margin-bottom:12px; color:var(--ink); }
+  .sum-row .muted { color:var(--muted); }
+  .sum-divider { height:1px; background:var(--line); margin:8px 0 16px; }
+  .sum-total { display:flex; justify-content:space-between; font-size:20px; font-weight:800;
+    color:var(--navy); margin-bottom:20px; }
+  .checkout-btn { width:100%; height:52px; border:0; border-radius:12px; background:var(--navy);
+    color:var(--cream); font-family:inherit; font-weight:700; font-size:17px; cursor:pointer;
+    transition:background .15s ease, transform .05s ease; }
+  .checkout-btn:hover { background:var(--navy-dark); }
+  .checkout-btn:active { transform:translateY(1px); }
+  .checkout-btn:disabled { opacity:.5; cursor:not-allowed; }
+  .checkout-btn:focus-visible { outline:3px solid var(--rose); outline-offset:2px; }
+  .continue { display:block; text-align:center; margin-top:14px; font-size:14px; color:var(--navy); font-weight:700; }
+
+  /* Loading / empty */
+  .center-state { text-align:center; padding:70px 20px; max-width:460px; margin:0 auto; }
+  .center-state .icon { font-size:46px; margin-bottom:12px; }
+  .center-state h2 { font-size:24px; margin:0 0 8px; color:var(--navy); }
+  .center-state p { color:var(--muted); margin:0 0 22px; }
+  .center-state .cta { display:inline-block; background:var(--navy); color:var(--cream);
+    padding:12px 24px; border-radius:12px; font-weight:700; }
+  .badge { background:var(--rose-strong); color:#fff; min-width:20px; height:20px; padding:0 6px;
+    border-radius:999px; font-size:12px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; }
+
+  .toast { position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--navy); color:var(--cream); padding:13px 22px; border-radius:12px; font-weight:500;
+    box-shadow:var(--shadow); opacity:0; pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease; z-index:50; }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* Checkout modal */
+  .modal-overlay { position:fixed; inset:0; background:rgba(1,24,58,.55); display:none;
+    align-items:center; justify-content:center; padding:20px; z-index:60; }
+  .modal-overlay.show { display:flex; }
+  .modal { background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); width:100%; max-width:520px; max-height:90vh; overflow-y:auto; padding:26px; }
+  .modal h2 { margin:0 0 4px; font-size:22px; color:var(--navy); }
+  .modal .sub { color:var(--muted); font-size:14px; margin:0 0 20px; }
+  .field { margin-bottom:14px; }
+  .field label { display:block; font-weight:700; font-size:14px; margin-bottom:6px; }
+  .field label .req { color:var(--rose-strong); }
+  .field input, .field textarea, .field select { width:100%; font-family:inherit; font-size:15px;
+    padding:11px 12px; border:1px solid var(--line); border-radius:10px; background:var(--cream); color:var(--ink); }
+  .field textarea { resize:vertical; min-height:64px; }
+  .field input:focus, .field textarea:focus, .field select:focus {
+    outline:2px solid var(--rose); outline-offset:1px; border-color:var(--rose); }
+  .field-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .form-section-title { font-weight:800; font-size:15px; color:var(--navy); margin:18px 0 10px;
+    padding-bottom:6px; border-bottom:1px solid var(--line); }
+  .form-error { color:var(--rose-strong); font-size:14px; font-weight:700; margin:8px 0 0; min-height:20px; }
+  .hint { color:var(--muted); font-size:13px; margin:-6px 0 12px; }
+  .btn-link { border:0; background:none; padding:0; font:inherit; font-weight:700;
+    color:var(--navy); text-decoration:underline; cursor:pointer; }
+  .modal-actions { display:flex; gap:12px; margin-top:20px; }
+  .btn-primary { flex:1; height:50px; border:0; border-radius:12px; background:var(--navy);
+    color:var(--cream); font-family:inherit; font-weight:700; font-size:16px; cursor:pointer; }
+  .btn-primary:hover { background:var(--navy-dark); }
+  .btn-primary:disabled { opacity:.5; cursor:not-allowed; }
+  .btn-ghost { height:50px; padding:0 20px; border:1px solid var(--line); border-radius:12px;
+    background:transparent; color:var(--ink); font-family:inherit; font-weight:700; font-size:16px; cursor:pointer; }
+  .btn-ghost:hover { background:var(--cream); }
+  .order-success { text-align:center; padding:10px 0; }
+  .order-success .icon { font-size:46px; }
+  .order-success h2 { color:var(--navy); margin:6px 0; }
+  .order-success .code { display:inline-block; margin:8px 0 4px; font-size:26px; font-weight:800;
+    color:var(--rose-strong); letter-spacing:1px; }
+  .order-success .total { font-size:18px; font-weight:700; margin:6px 0 20px; }
+
+  @media (max-width:760px){
+    .grid { grid-template-columns:1fr; gap:22px; }
+    .summary { position:static; }
+    .line { grid-template-columns:76px 1fr; }
+    .line img { width:76px; height:76px; }
+    .line .line-total { grid-column:2; text-align:right; }
+  }
+  @media (max-width:520px) { .field-row { grid-template-columns:1fr; } }
+
+  /* ===== صفحة الدخول ===== */
+  .auth-wrap{ max-width:460px; margin:34px auto 10px; padding:0 16px; }
+  .auth-card{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:26px; }
+  .auth-card h1{ margin:0 0 4px; font-size:24px; color:var(--navy); }
+  .auth-card .sub{ color:var(--muted); font-size:14px; margin:0 0 18px; }
+  .tabs{ display:grid; grid-template-columns:1fr 1fr; gap:6px; background:var(--cream); padding:5px; border-radius:12px; margin-bottom:18px; }
+  .tabs button{ border:0; background:none; padding:10px; border-radius:9px; font:inherit; font-weight:700; color:var(--navy); cursor:pointer; }
+  .tabs button.on{ background:var(--navy); color:var(--cream); }
+  .or{ display:flex; align-items:center; gap:10px; color:var(--muted); font-size:13px; margin:16px 0; }
+  .or::before,.or::after{ content:""; flex:1; height:1px; background:var(--line); }
+  .btn-google{ width:100%; height:50px; border:1px solid var(--line); border-radius:12px; background:#fff; font:inherit; font-weight:700; font-size:15px;
+    display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer; color:var(--ink); }
+  .btn-google:hover{ background:var(--cream); }
+  .btn-google svg{ width:20px; height:20px; }
+  .code-input{ letter-spacing:10px; text-align:center; font-size:22px !important; direction:ltr; }
+  .ltr{ direction:ltr; text-align:left; }
+  .auth-actions{ display:flex; gap:12px; margin-top:16px; }
+  .auth-note{ color:var(--muted); font-size:13px; margin-top:16px; line-height:1.8; }
+  .auth-step{ display:none; } .auth-step.on{ display:block; }
+  .who{ background:var(--cream); border-radius:12px; padding:12px 14px; margin-bottom:14px; font-size:14px; }
+</style>
+</head>
+
+<body>
+  <header class="site-head">
+    <div class="hwrap head-inner">
+      <a class="brand" href="index.html" aria-label="قدّاح، الصفحة الرئيسية">
+        <img class="brand__icon" src="icon-cream.png" alt="" onerror="this.style.display='none'" />
+        <span class="brand__text"><span class="brand__ar">قدّاح</span><span class="brand__en">QADAH</span></span>
+      </a>
+      <nav class="head-nav" aria-label="القائمة الرئيسية">
+        <a href="index.html#occasions">المناسبات</a>
+        <a href="index.html#gifts">كل الهدايا</a>
+        <a href="index.html#finder">محتار ماذا تهدي؟</a>
+        <a href="index.html#help">المساعدة</a>
+      </nav>
+      <div class="head-actions">
+        <a class="icon-btn" href="index.html#wish" aria-label="المفضلة">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>
+        </a>
+        <a class="cart-btn" href="cart.html" aria-label="السلة">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
+          <span>السلة</span>
+          <b data-cart-count style="display:none">0</b>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-wrap">
+    <div class="auth-card">
+
+      <!-- مغلق: الدخول غير مفعّل بعد -->
+      <div class="auth-step" id="stOff">
+        <h1>الدخول</h1>
+        <p class="sub">الدخول بالحساب غير متاح حالياً. يمكنك إكمال طلبك من السلة.</p>
+        <div class="auth-actions"><a class="btn-primary" href="cart.html" style="display:grid;place-items:center;text-decoration:none">إلى السلة</a></div>
+      </div>
+
+      <!-- 1) اختيار الطريقة -->
+      <div class="auth-step" id="stChoose">
+        <h1>الدخول إلى قدّاح</h1>
+        <p class="sub">سجّل دخولك لإتمام الطلب. بياناتك تُحفظ لتسهيل طلباتك القادمة.</p>
+        <div class="tabs" role="tablist">
+          <button type="button" id="tabPhone" class="on" role="tab">رقم الهاتف</button>
+          <button type="button" id="tabEmail" role="tab">البريد الإلكتروني</button>
+        </div>
+
+        <div id="boxPhone">
+          <div class="field"><label for="in_phone">رقم الهاتف</label>
+            <input id="in_phone" class="ltr" type="tel" inputmode="tel" autocomplete="tel" placeholder="0770 000 0000" /></div>
+          <div class="hint">سنرسل رمز الدخول إلى واتساب على هذا الرقم.</div>
+        </div>
+        <div id="boxEmail" style="display:none">
+          <div class="field"><label for="in_email">البريد الإلكتروني</label>
+            <input id="in_email" class="ltr" type="email" autocomplete="email" placeholder="name@example.com" /></div>
+          <div class="hint">سنرسل رمز الدخول إلى بريدك.</div>
+        </div>
+        <button type="button" class="btn-primary" id="btnSend" style="width:100%">إرسال الرمز</button>
+
+        <div class="or">أو</div>
+        <button type="button" class="btn-google" id="btnGoogle">
+          <svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+          المتابعة مع Google
+        </button>
+        <p class="form-error" id="err1"></p>
+        <p class="auth-note">بمتابعتك فأنت توافق على <a href="privacy.html" style="text-decoration:underline">سياسة الخصوصية</a>.</p>
+      </div>
+
+      <!-- 2) إدخال الرمز -->
+      <div class="auth-step" id="stCode">
+        <h1>أدخل الرمز</h1>
+        <p class="sub" id="codeSub"></p>
+        <div class="field"><input id="in_code" class="code-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" /></div>
+        <div class="auth-actions">
+          <button type="button" class="btn-primary" id="btnVerify">تأكيد</button>
+          <button type="button" class="btn-ghost" id="btnBack">رجوع</button>
+        </div>
+        <p class="form-error" id="err2"></p>
+        <p class="auth-note"><button type="button" class="btn-link" id="btnResend" disabled>إعادة إرسال الرمز</button> <span id="resendIn"></span></p>
+      </div>
+
+      <!-- 3) بيانات الحساب (مرة واحدة) -->
+      <div class="auth-step" id="stDetails">
+        <h1 id="detTitle">أكمل بياناتك</h1>
+        <p class="sub" id="detSub">نحفظها في حسابك، فلا تكتبها في كل طلب. تكتب بيانات المستلم فقط.</p>
+        <div class="field"><label for="in_name">الاسم <span class="req">*</span></label>
+          <input id="in_name" type="text" autocomplete="name" maxlength="80" /></div>
+        <div class="field" id="phoneField"><label for="in_phone2">رقم الهاتف <span class="req">*</span></label>
+          <input id="in_phone2" class="ltr" type="tel" inputmode="tel" autocomplete="tel" placeholder="0770 000 0000" /></div>
+        <div class="hint" id="phoneHint">نستخدمه للتواصل بخصوص طلبك.</div>
+        <div class="auth-actions">
+          <button type="button" class="btn-primary" id="btnSave">حفظ ومتابعة</button>
+        </div>
+        <p class="form-error" id="err3"></p>
+      </div>
+
+      <!-- 4) مسجّل دخول -->
+      <div class="auth-step" id="stDone">
+        <h1>أنت مسجّل الدخول</h1>
+        <div class="who" id="whoBox"></div>
+        <div class="auth-actions">
+          <a class="btn-primary" id="goNext" href="cart.html" style="display:grid;place-items:center;text-decoration:none">متابعة</a>
+          <button type="button" class="btn-ghost" id="btnEdit">تعديل بياناتي</button>
+        </div>
+        <p class="auth-note"><button type="button" class="btn-link" id="btnLogout">تسجيل الخروج</button></p>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="site-foot">
+    <div class="hwrap">
+      <div class="foot-grid">
+        <div>
+          <div class="foot-brand">قدّاح</div>
+          <div class="latin" style="color:var(--rose);font-size:14px;margin-top:4px">WE DELIVER EMOTIONS</div>
+          <div style="margin-top:14px;font-size:14px;color:#d9d2c8" dir="ltr">@qadah.iq</div>
+        </div>
+        <div>
+          <h3>تسوّق</h3>
+          <ul><li><a href="index.html#occasions">المناسبات</a></li><li><a href="index.html#gifts">كل الهدايا</a></li><li><a href="cart.html">السلة</a></li></ul>
+        </div>
+        <div>
+          <h3>المساعدة</h3>
+          <ul><li><a href="https://wa.me/9647766547149" target="_blank" rel="noopener">واتساب</a></li><li><a href="tel:+9647766547149">اتصل بنا</a></li><li><a href="privacy.html">سياسة الخصوصية</a></li></ul>
+        </div>
+      </div>
+      <div class="foot-legal"><span>Al Hanoot for General Trading</span><span>© قدّاح</span></div>
+    </div>
+  </footer>
+
+  <script src="cart.js"></script>
+  <script src="auth.js"></script>
+  <script>
+  (function () {
+    var A = window.QadahAuth;
+    var $ = function (id) { return document.getElementById(id); };
+    var params = new URLSearchParams(location.search);
+    var NEXT = A.safeNext(params.get("next"));
+    var mode = "phone";      // phone | email
+    var target = "";         // رقم أو بريد أُرسل إليه الرمز
+    var viaPhone = false;    // الدخول الحالي بالهاتف (الهاتف مؤكَّد)
+    var timer = null;
+
+    function show(id) {
+      ["stOff","stChoose","stCode","stDetails","stDone"].forEach(function (s) { $(s).classList.toggle("on", s === id); });
+    }
+    function err(id, t) { $(id).textContent = t || ""; }
+    function busy(btn, on, label) { btn.disabled = on; if (label) btn.textContent = on ? "جارٍ…" : label; }
+
+    function setMode(m) {
+      mode = m;
+      $("tabPhone").classList.toggle("on", m === "phone");
+      $("tabEmail").classList.toggle("on", m === "email");
+      $("boxPhone").style.display = m === "phone" ? "" : "none";
+      $("boxEmail").style.display = m === "email" ? "" : "none";
+      err("err1", "");
+    }
+    $("tabPhone").onclick = function () { setMode("phone"); };
+    $("tabEmail").onclick = function () { setMode("email"); };
+
+    function startResendTimer() {
+      var left = 60; $("btnResend").disabled = true;
+      clearInterval(timer);
+      function tick() {
+        $("resendIn").textContent = left > 0 ? "(بعد " + left + " ثانية)" : "";
+        if (left <= 0) { clearInterval(timer); $("btnResend").disabled = false; }
+        left--;
+      }
+      tick(); timer = setInterval(tick, 1000);
+    }
+
+    async function sendCode() {
+      err("err1", ""); err("err2", "");
+      var btn = $("btnSend");
+      try {
+        if (mode === "phone") {
+          var p = A.normalizePhone($("in_phone").value);
+          if (!p) { err("err1", "اكتب رقماً عراقياً صحيحاً، مثل 0770 000 0000"); return; }
+          busy(btn, true); await A.sendPhoneCode(p);
+          target = p; viaPhone = true;
+          $("codeSub").textContent = "أرسلنا رمزاً من 6 أرقام إلى واتساب على الرقم " + p + ".";
+        } else {
+          var e = $("in_email").value.trim().toLowerCase();
+          if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { err("err1", "اكتب بريداً صحيحاً"); return; }
+          busy(btn, true); await A.sendEmailCode(e);
+          target = e; viaPhone = false;
+          $("codeSub").textContent = "أرسلنا رمزاً من 6 أرقام إلى " + e + ". افحص أيضاً مجلد الرسائل غير المهمة.";
+        }
+        $("in_code").value = ""; show("stCode"); startResendTimer(); $("in_code").focus();
+      } catch (ex) { err("err1", A.arabicError(ex)); }
+      finally { busy(btn, false, "إرسال الرمز"); }
+    }
+    $("btnSend").onclick = sendCode;
+    $("btnResend").onclick = async function () {
+      err("err2", "");
+      try {
+        $("btnResend").disabled = true;
+        if (viaPhone) await A.sendPhoneCode(target); else await A.sendEmailCode(target);
+        startResendTimer();
+      } catch (ex) { err("err2", A.arabicError(ex)); $("btnResend").disabled = false; }
+    };
+    $("btnBack").onclick = function () { clearInterval(timer); show("stChoose"); };
+    $("in_code").addEventListener("input", function () { this.value = this.value.replace(/[^0-9]/g, "").slice(0, 6); });
+
+    async function verify() {
+      err("err2", "");
+      var code = $("in_code").value.trim();
+      if (!/^[0-9]{6}$/.test(code)) { err("err2", "اكتب الرمز المكوّن من 6 أرقام"); return; }
+      var btn = $("btnVerify");
+      try {
+        busy(btn, true);
+        if (viaPhone) await A.verifyPhoneCode(target, code); else await A.verifyEmailCode(target, code);
+        clearInterval(timer);
+        await afterSignIn();
+      } catch (ex) { err("err2", A.arabicError(ex)); }
+      finally { busy(btn, false, "تأكيد"); }
+    }
+    $("btnVerify").onclick = verify;
+    $("in_code").addEventListener("keydown", function (e) { if (e.key === "Enter") verify(); });
+
+    $("btnGoogle").onclick = async function () {
+      err("err1", "");
+      try { await A.google(NEXT); } catch (ex) { err("err1", A.arabicError(ex)); }
+    };
+
+    // بعد أي دخول ناجح: هل الحساب مكتمل؟
+    async function afterSignIn(forceEdit) {
+      var s = await A.session();
+      if (!s) { show("stChoose"); return; }
+      var acc = await A.account();
+      if (acc && !forceEdit && params.get("edit") !== "1") { showDone(s, acc); return; }
+      showDetails(s, acc);
+    }
+
+    function showDone(s, acc) {
+      $("whoBox").innerHTML = "";
+      [acc.name, acc.phone, s.user.email || ""].filter(Boolean).forEach(function (t, i) {
+        var d = document.createElement("div"); if (i === 1 || i === 2) d.className = "ltr"; d.textContent = t; $("whoBox").appendChild(d);
+      });
+      $("goNext").href = NEXT;
+      show("stDone");
+    }
+
+    function showDetails(s, acc) {
+      var userPhone = s.user.phone ? "+" + String(s.user.phone).replace(/^\+/, "") : "";
+      viaPhone = !!userPhone;                       // دخل بالهاتف: رقمه مؤكَّد
+      $("in_name").value = (acc && acc.name) || (s.user.user_metadata && (s.user.user_metadata.full_name || s.user.user_metadata.name)) || "";
+      $("in_phone2").value = (acc && acc.phone) || userPhone || "";
+      $("phoneField").style.display = viaPhone ? "none" : "";
+      $("phoneHint").style.display = viaPhone ? "none" : "";
+      $("detTitle").textContent = acc ? "تعديل بياناتي" : "أكمل بياناتك";
+      show("stDetails"); $("in_name").focus();
+    }
+
+    $("btnSave").onclick = async function () {
+      err("err3", "");
+      var name = $("in_name").value.trim().replace(/\s+/g, " ");
+      var phone = A.normalizePhone($("in_phone2").value);
+      if (name.length < 2) { err("err3", "اكتب اسمك"); return; }
+      if (!phone) { err("err3", "اكتب رقماً عراقياً صحيحاً، مثل 0770 000 0000"); return; }
+      var btn = $("btnSave");
+      try {
+        busy(btn, true); await A.saveAccount(name, phone);
+        location.href = NEXT;
+      } catch (ex) { err("err3", A.arabicError(ex)); }
+      finally { busy(btn, false, "حفظ ومتابعة"); }
+    };
+
+    $("btnEdit").onclick = async function () { var s = await A.session(); showDetails(s, await A.account()); };
+    $("btnLogout").onclick = async function () { await A.signOut(); location.href = "index.html"; };
+
+    (async function init() {
+      if (!A.enabled) { show("stOff"); return; }
+      try {
+        var s = await A.session();
+        if (s) await afterSignIn(); else show("stChoose");
+      } catch (ex) { show("stChoose"); err("err1", A.arabicError(ex)); }
+    })();
+  })();
+  </script>
+</body>
+</html>
