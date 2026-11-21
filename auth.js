@@ -4,6 +4,9 @@
 (function () {
   "use strict";
   var LOGIN_ENABLED = false;
+  // للاختبار قبل الإطلاق: في متصفحك فقط، شغّل في الكونسول  localStorage.setItem("qadah_login_test","1")  ثم حدّث الصفحة.
+  // لإيقافه:  localStorage.removeItem("qadah_login_test")   (لا يؤثر على أي زائر آخر)
+  try { if (localStorage.getItem("qadah_login_test") === "1") LOGIN_ENABLED = true; } catch (e) {}
   // طرق الدخول المتاحة. فعّل البريد وGoogle فقط بعد إعداد SMTP ومفتاح Google في Supabase.
   var METHODS = { phone: true, email: false, google: false };
 
