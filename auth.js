@@ -4,6 +4,8 @@
 (function () {
   "use strict";
   var LOGIN_ENABLED = false;
+  // طرق الدخول المتاحة. فعّل البريد وGoogle فقط بعد إعداد SMTP ومفتاح Google في Supabase.
+  var METHODS = { phone: true, email: false, google: false };
 
   var SUPABASE_URL = "https://tsqkqoibfxachknfmzjj.supabase.co";
   var SUPABASE_KEY = "sb_publishable_JyCAQnMnltVq9nESIZjNew_St2FI6Ch"; // publishable (عام)
@@ -138,7 +140,7 @@
   else injectHeaderLink();
 
   window.QadahAuth = {
-    enabled: LOGIN_ENABLED,
+    enabled: LOGIN_ENABLED, methods: METHODS,
     normalizePhone: normalizePhone, safeNext: safeNext, arabicError: arabicError,
     session: session, account: account, saveAccount: saveAccount, accessToken: accessToken,
     sendPhoneCode: sendPhoneCode, verifyPhoneCode: verifyPhoneCode,

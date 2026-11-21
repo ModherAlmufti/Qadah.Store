@@ -417,6 +417,18 @@
       try { await A.google(NEXT); } catch (ex) { err("err1", A.arabicError(ex)); }
     };
 
+    // إخفاء الطرق غير المفعّلة (A.methods في auth.js)
+    (function applyMethods() {
+      var m = A.methods || { phone: true };
+      if (!m.email) { $("tabEmail").style.display = "none"; }
+      if (!m.phone) { $("tabPhone").style.display = "none"; }
+      if (!m.phone || !m.email) { document.querySelector(".tabs").style.display = "none"; }
+      if (!m.phone && m.email) setMode("email");
+      if (!m.google) { $("btnGoogle").style.display = "none"; document.querySelector(".or").style.display = "none"; }
+      if (!m.phone && !m.email && m.google) document.querySelector(".or").style.display = "none";
+      if (!m.phone && !m.email) { $("btnSend").style.display = "none"; $("boxPhone").style.display = "none"; }
+    })();
+
     // بعد أي دخول ناجح: هل الحساب مكتمل؟
     async function afterSignIn(forceEdit) {
       var s = await A.session();
