@@ -3,7 +3,7 @@
    لا يُحمَّل supabase.js إلا عند الحاجة إليه (صفحة الدخول، أو السلة عند فتح إتمام الطلب). */
 (function () {
   "use strict";
-  var LOGIN_ENABLED = false;
+  var LOGIN_ENABLED = true;
   // للاختبار قبل الإطلاق: في متصفحك فقط، شغّل في الكونسول  localStorage.setItem("qadah_login_test","1")  ثم حدّث الصفحة.
   // لإيقافه:  localStorage.removeItem("qadah_login_test")   (لا يؤثر على أي زائر آخر)
   try { if (localStorage.getItem("qadah_login_test") === "1") LOGIN_ENABLED = true; } catch (e) {}
