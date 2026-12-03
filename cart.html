@@ -737,6 +737,20 @@
       return line1 + (lm ? "\nأقرب نقطة دالة: " + lm : "");
     }
 
+    // G5 / SUP-12: one id per checkout attempt. A retry of the same order reuses it.
+    let reqBody = null, reqId = null;
+    function newUuid() {
+      const b = crypto.getRandomValues(new Uint8Array(16));
+      b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+      const h = Array.from(b, (x) => (x + 256).toString(16).slice(1)).join("");
+      return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+    }
+    function requestIdFor(payload) {
+      const body = JSON.stringify(payload);
+      if (body !== reqBody) { reqBody = body; reqId = newUuid(); }
+      return reqId;
+    }
+
     async function confirmOrder() {
       const lines = Cart.all(); // [{ id, qty }] — لا نرسل أي سعر
       if (!lines.length) { $("formError").textContent = "السلة فارغة"; return; }
@@ -785,6 +799,7 @@
       if (!payload.delivery.slot_id) { $("formError").textContent = "الرجاء اختيار فترة التوصيل"; return; }
 
       const btn = $("confirmOrder");
+      if (btn.disabled) return;
       const label = btn.textContent;
       let redirecting = false;
       btn.disabled = true;
@@ -804,7 +819,7 @@
             apikey: SUPABASE_KEY,
             Authorization: "Bearer " + bearer,
           },
-          body: JSON.stringify(payload),
+          body: JSON.stringify(Object.assign({ client_request_id: requestIdFor(payload) }, payload)),
         });
         const data = await res.json().catch(() => ({}));
         if (data.error === "login_required" || data.error === "account_incomplete") { goLogin(); return; }
@@ -815,6 +830,7 @@
           return;
         }
         const o = data.order;
+        reqBody = null; // the next order gets a new id
         if (payEnabled()) {
           // السلة تبقى حتى يتم الدفع، وتُفرّغ في payment.html بعد النجاح
           btn.textContent = "جارٍ فتح صفحة الدفع…";
