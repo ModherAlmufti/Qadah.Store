@@ -12,6 +12,9 @@
   // اختبار البريد قبل إتاحته للجميع: في متصفحك فقط، شغّل في الكونسول  localStorage.setItem("qadah_email_test","1")  ثم حدّث الصفحة.
   // لإيقافه:  localStorage.removeItem("qadah_email_test")
   try { if (localStorage.getItem("qadah_email_test") === "1") METHODS.email = true; } catch (e) {}
+  // اختبار Google قبل إتاحته للجميع: في متصفحك فقط، شغّل في الكونسول  localStorage.setItem("qadah_google_test","1")  ثم حدّث الصفحة.
+  // لإيقافه:  localStorage.removeItem("qadah_google_test")
+  try { if (localStorage.getItem("qadah_google_test") === "1") METHODS.google = true; } catch (e) {}
 
   var SUPABASE_URL = "https://tsqkqoibfxachknfmzjj.supabase.co";
   var SUPABASE_KEY = "sb_publishable_JyCAQnMnltVq9nESIZjNew_St2FI6Ch"; // publishable (عام)
