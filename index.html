@@ -266,6 +266,7 @@
   }
   @media (prefers-reduced-motion:reduce){ *{ transition:none !important; scroll-behavior:auto !important; } }
 </style>
+<script src="i18n.js"></script>
 </head>
 <body>
 
@@ -421,6 +422,7 @@
 
   <div class="toast" id="toast" role="status"></div>
 
+<script>QI18N.apply();</script>
 <script src="cart.js"></script>
 <script src="pbanner.js"></script>
 <script>
@@ -460,14 +462,15 @@ function icon(key){
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 }
 
-const BADGES = { best_seller:"الأكثر طلباً", new:"جديد", premium:"بريميوم" };
+const BADGES = { best_seller:T("الأكثر طلباً"), new:T("جديد"), premium:T("بريميوم") };
 const BUDGETS = [
-  { id:"low",  label:"أقل من ٧٥ ألف",        test:p=>p.price < 75000 },
-  { id:"mid",  label:"من ٧٥ إلى ١٥٠ ألف",    test:p=>p.price >= 75000 && p.price <= 150000 },
-  { id:"high", label:"أكثر من ١٥٠ ألف",      test:p=>p.price > 150000 },
-  { id:"any",  label:"لا يهم",               test:()=>true }
+  { id:"low",  label:T("أقل من ٧٥ ألف"),        test:p=>p.price < 75000 },
+  { id:"mid",  label:T("من ٧٥ إلى ١٥٠ ألف"),    test:p=>p.price >= 75000 && p.price <= 150000 },
+  { id:"high", label:T("أكثر من ١٥٠ ألف"),      test:p=>p.price > 150000 },
+  { id:"any",  label:T("لا يهم"),               test:()=>true }
 ];
 
+const catName = n => (state.catEn && state.catEn[n]) || n;
 const state = { all:[], occasions:[], recipients:[], colors:[], cats:[], occ:"", rec:"", col:"", cat:"", query:"", wishOnly:false,
                 finder:{ step:0, rec:null, occ:null, budget:null } };
 
@@ -488,7 +491,7 @@ async function load(){
     try{ state.all = await get(`catalog_public?select=${cols},sort_order,in_banner,color_ids&order=sort_order.asc,code.asc`); }
     catch(e){ state.all = await get(`catalog_public?select=${cols}&order=featured.desc,code.asc`); }
   }catch(err){
-    showState("تعذّر تحميل الهدايا", "تحقق من اتصالك بالإنترنت، ثم أعد تحميل الصفحة.", true);
+    showState(T("تعذّر تحميل الهدايا"), T("تحقق من اتصالك بالإنترنت، ثم أعد تحميل الصفحة."), true);
     return;
   }
   // المناسبات اختيارية: لو فشل تحميلها تبقى الصفحة تعمل بدون قسم المناسبات
@@ -508,11 +511,12 @@ async function load(){
   // الأنواع تُدار من الداشبورد (product_categories): نعرض فقط الأنواع الظاهرة التي لها أصناف.
   // إن لم يوجد الجدول بعد نبنيها من الأصناف نفسها.
   try{
-    const k = await get("product_categories?select=name_ar,sort_order&is_active=eq.true&order=sort_order.asc");
+    const k = await get("product_categories?select=name_ar," + (QI18N.en ? "name_en," : "") + "sort_order&is_active=eq.true&order=sort_order.asc");
+    state.catEn = {}; k.forEach(x => { if (QI18N.en && x.name_en) state.catEn[x.name_ar] = x.name_en; });
     state.cats = k.map(x => x.name_ar).filter(n => state.all.some(p => p.category === n));
   }catch(e){ state.cats = [...new Set(state.all.map(p => p.category).filter(Boolean))]; }
 
-  if (!state.all.length){ showState("لا توجد هدايا حالياً", "نجهّز تشكيلتنا، عد قريباً."); return; }
+  if (!state.all.length){ showState(T("لا توجد هدايا حالياً"), T("نجهّز تشكيلتنا، عد قريباً.")); return; }
   readHash();
   setHero();
   renderBanner();
@@ -530,13 +534,13 @@ async function load(){
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function money(n){ return Number(n||0).toLocaleString("en-US"); }
 function imgUrl(p){ if (!p.image_url) return ""; return /^https?:\/\//.test(p.image_url) ? p.image_url : IMAGE_BASE + p.image_url; }
-function nameOf(list, id){ const x = list.find(t => t.id === id); return x ? x.name_ar : ""; }
+function nameOf(list, id){ const x = list.find(t => t.id === id); return QI18N.name(x); }
 function countWord(n){
-  if (n === 0) return "لا توجد هدايا";
-  if (n === 1) return "هدية واحدة";
-  if (n === 2) return "هديتان";
-  if (n <= 10) return n + " هدايا";
-  return n + " هدية";
+  if (n === 0) return T("لا توجد هدايا");
+  if (n === 1) return T("هدية واحدة");
+  if (n === 2) return T("هديتان");
+  if (n <= 10) return T("{n} هدايا", { n });
+  return T("{n} هدية", { n });
 }
 function toast(html){
   const t = document.getElementById("toast");
@@ -558,7 +562,7 @@ function toggleWish(id, btn){
   writeWish(a);
   const on = i < 0;
   btn.setAttribute("aria-pressed", on);
-  btn.setAttribute("aria-label", on ? "إزالة من المفضلة" : "أضف إلى المفضلة");
+  btn.setAttribute("aria-label", on ? T("إزالة من المفضلة") : T("أضف إلى المفضلة"));
   if (state.wishOnly) renderGrid();
 }
 function showWishlist(){
@@ -575,7 +579,7 @@ function setHero(){
   const pick = state.all.find(p => p.featured && imgUrl(p)) || state.all.find(p => imgUrl(p));
   if (!pick) return;
   const img = new Image();
-  img.alt = pick.name_ar || "باقة من قدّاح";
+  img.alt = QI18N.name(pick) || T("باقة من قدّاح");
   img.onload = () => document.getElementById("heroMedia").appendChild(img);
   img.src = imgUrl(pick);
 }
@@ -586,7 +590,7 @@ function setHero(){
 function renderBanner(){
   if (!window.QadahBanner) return;
   QadahBanner.mount(document.getElementById("bannerSec"), state.all.filter(p => p.in_banner),
-    { img: imgUrl, price: p => money(p.price), title: "من تشكيلتنا" });
+    { img: imgUrl, price: p => money(p.price), title: T("من تشكيلتنا") });
 }
 
 /* =========================================================
@@ -596,8 +600,8 @@ function renderCats(){
   const box = document.getElementById("catChips");
   if (state.cats.length < 2 && !state.cat){ box.hidden = true; return; }
   box.hidden = false;
-  box.innerHTML = `<span class="colors__label">النوع:</span>` + [""].concat(state.cats).map(n =>
-    `<button type="button" class="cchip" data-cat="${esc(n)}" aria-pressed="${!state.wishOnly && state.cat === n}">${n ? esc(n) : "الكل"}</button>`
+  box.innerHTML = `<span class="colors__label">${T("النوع:")}</span>` + [""].concat(state.cats).map(n =>
+    `<button type="button" class="cchip" data-cat="${esc(n)}" aria-pressed="${!state.wishOnly && state.cat === n}">${n ? esc(catName(n)) : T("الكل")}</button>`
   ).join("");
 }
 document.getElementById("catChips").addEventListener("click", e => {
@@ -614,8 +618,8 @@ function renderColors(){
   const box = document.getElementById("colorChips");
   if (state.colors.length < 2 && !state.col){ box.hidden = true; return; }
   box.hidden = false;
-  box.innerHTML = `<span class="colors__label">اللون:</span>` + state.colors.map(c =>
-    `<button type="button" class="cchip" data-col="${esc(c.id)}" aria-pressed="${!state.wishOnly && state.col === c.id}">${swatch(c)}${esc(c.name_ar)}</button>`
+  box.innerHTML = `<span class="colors__label">${T("اللون:")}</span>` + state.colors.map(c =>
+    `<button type="button" class="cchip" data-col="${esc(c.id)}" aria-pressed="${!state.wishOnly && state.col === c.id}">${swatch(c)}${esc(QI18N.name(c))}</button>`
   ).join("");
 }
 document.getElementById("colorChips").addEventListener("click", e => {
@@ -634,8 +638,8 @@ function renderChips(){
   if (!state.occasions.length){ sec.hidden = true; return; }
   sec.hidden = false;
   const occ = document.getElementById("occChips");
-  occ.innerHTML = [{ id:"", name_ar:"الكل", icon:"all" }].concat(state.occasions).map(o =>
-    `<button type="button" class="chip" data-occ="${esc(o.id)}" aria-pressed="${!state.wishOnly && state.occ === o.id}">${icon(o.icon)}${esc(o.name_ar)}</button>`
+  occ.innerHTML = [{ id:"", name_ar:T("الكل"), name_en:T("الكل"), icon:"all" }].concat(state.occasions).map(o =>
+    `<button type="button" class="chip" data-occ="${esc(o.id)}" aria-pressed="${!state.wishOnly && state.occ === o.id}">${icon(o.icon)}${esc(QI18N.name(o))}</button>`
   ).join("");
   occ.querySelectorAll("button").forEach(b => b.onclick = () => {
     state.occ = b.dataset.occ; state.wishOnly = false; syncHash(); renderChips(); renderGrid();
@@ -644,8 +648,8 @@ function renderChips(){
   const rec = document.getElementById("recChips");
   if (!state.recipients.length){ rec.hidden = true; return; }
   rec.hidden = false;
-  rec.innerHTML = `<span class="chips__label">لمن؟</span>` + state.recipients.map(r =>
-    `<button type="button" class="chip" data-rec="${esc(r.id)}" aria-pressed="${!state.wishOnly && state.rec === r.id}">${icon(r.icon)}${esc(r.name_ar)}</button>`
+  rec.innerHTML = `<span class="chips__label">${T("لمن؟")}</span>` + state.recipients.map(r =>
+    `<button type="button" class="chip" data-rec="${esc(r.id)}" aria-pressed="${!state.wishOnly && state.rec === r.id}">${icon(r.icon)}${esc(QI18N.name(r))}</button>`
   ).join("");
   rec.querySelectorAll("button").forEach(b => b.onclick = () => {
     state.rec = state.rec === b.dataset.rec ? "" : b.dataset.rec; state.wishOnly = false; syncHash(); renderChips(); renderGrid();
@@ -689,10 +693,10 @@ function visible(){
 }
 
 function gridTitle(){
-  if (state.wishOnly) return "المفضلة";
+  if (state.wishOnly) return T("المفضلة");
   const o = nameOf(state.occasions, state.occ), r = nameOf(state.recipients, state.rec), c = nameOf(state.colors, state.col);
-  const parts = [state.cat, o, r, c].filter(Boolean);
-  return parts.length ? parts.join(" · ") : "كل الهدايا";
+  const parts = [catName(state.cat), o, r, c].filter(Boolean);
+  return parts.length ? parts.join(" · ") : T("كل الهدايا");
 }
 
 function cardHTML(p){
@@ -701,27 +705,27 @@ function cardHTML(p){
   const occNames = (p.occasion_ids||[]).map(id => nameOf(state.occasions, id)).filter(Boolean).slice(0, 2);
   const badge = BADGES[p.badge]
     ? `<span class="card__badge ${p.badge === "premium" ? "card__badge--premium" : ""}">${BADGES[p.badge]}</span>`
-    : (p.featured ? `<span class="card__badge">مختارة لك</span>` : "");
+    : (p.featured ? `<span class="card__badge">${T("مختارة لك")}</span>` : "");
   return `
     <article class="card">
       <a class="card__media ph" href="product.html?id=${encodeURIComponent(p.id)}" tabindex="-1" aria-hidden="true">
         ${src ? `<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()" />` : ""}
       </a>
       ${badge}
-      <button type="button" class="wish" data-wish="${esc(p.id)}" aria-pressed="${wished}" aria-label="${wished ? "إزالة من المفضلة" : "أضف إلى المفضلة"}">
+      <button type="button" class="wish" data-wish="${esc(p.id)}" aria-pressed="${wished}" aria-label="${wished ? T("إزالة من المفضلة") : T("أضف إلى المفضلة")}">
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></span>
       </button>
       <div class="card__body">
         <div class="card__meta">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"/></svg>
-          يصل اليوم${occNames.length ? " · " + occNames.map(esc).join("، ") : ""}
+          ${T("يصل اليوم")}${occNames.length ? " · " + occNames.map(esc).join(T("، ")) : ""}
         </div>
-        <h3 class="card__name" style="margin:0"><a href="product.html?id=${encodeURIComponent(p.id)}">${esc(p.name_ar || p.name_en || "")}</a></h3>
-        ${p.name_en ? `<div class="card__en">${esc(p.name_en)}</div>` : ""}
+        <h3 class="card__name" style="margin:0"><a href="product.html?id=${encodeURIComponent(p.id)}">${esc(QI18N.name(p))}</a></h3>
+        ${p.name_en && !QI18N.en ? `<div class="card__en">${esc(p.name_en)}</div>` : ""}
         <div class="card__foot">
-          <div class="card__price">${money(p.price)} <small>د.ع</small></div>
-          <button type="button" class="add" data-add="${esc(p.id)}" aria-label="أضف ${esc(p.name_ar||"")} إلى السلة">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>أضف للسلة
+          <div class="card__price">${money(p.price)} <small>${T("د.ع")}</small></div>
+          <button type="button" class="add" data-add="${esc(p.id)}" aria-label="${T("أضف {x} إلى السلة", { x: esc(QI18N.name(p)) })}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>${T("أضف للسلة")}
           </button>
         </div>
       </div>
@@ -738,8 +742,8 @@ function renderGrid(){
 
   if (!list.length){
     grid.innerHTML = "";
-    if (state.wishOnly) showState("لا توجد هدايا في المفضلة بعد", "اضغط على القلب في أي هدية لتحفظها هنا.");
-    else showState("لا توجد هدايا مطابقة", "جرّب نوعاً أو مناسبة أو لوناً آخر، أو امسح البحث.", false, true);
+    if (state.wishOnly) showState(T("لا توجد هدايا في المفضلة بعد"), T("اضغط على القلب في أي هدية لتحفظها هنا."));
+    else showState(T("لا توجد هدايا مطابقة"), T("جرّب نوعاً أو مناسبة أو لوناً آخر، أو امسح البحث."), false, true);
     return;
   }
   document.getElementById("state").hidden = true;
@@ -751,7 +755,7 @@ document.getElementById("grid").addEventListener("click", e => {
   if (add){
     const p = state.all.find(x => x.id === add.dataset.add);
     Cart.add(add.dataset.add, 1);
-    toast(`أُضيفت «${esc(p ? p.name_ar : "")}» إلى السلة <a href="cart.html">إتمام الطلب</a>`);
+    toast(`${T("أُضيفت «{x}» إلى السلة", { x: esc(QI18N.name(p)) })} <a href="cart.html">${T("إتمام الطلب")}</a>`);
     return;
   }
   const w = e.target.closest("[data-wish]");
@@ -769,7 +773,7 @@ function renderSkeleton(){
   grid.classList.add("skeleton");
   grid.innerHTML = Array.from({ length:8 }).map(() => `
     <div class="card"><div class="card__media"></div><div class="card__body">
-      <div class="card__meta">تحميل</div><div class="card__name">تحميل اسم الهدية</div>
+      <div class="card__meta">${T("تحميل")}</div><div class="card__name">${T("تحميل اسم الهدية")}</div>
       <div class="card__foot"><div class="card__price">000,000</div></div></div></div>`).join("");
 }
 
@@ -777,8 +781,8 @@ function showState(title, body, retry, clear){
   const st = document.getElementById("state");
   st.hidden = false;
   st.innerHTML = `<h2>${esc(title)}</h2><p>${esc(body)}</p>` +
-    (retry ? `<button class="btn btn--navy" type="button" onclick="location.reload()">إعادة المحاولة</button>` : "") +
-    (clear ? `<button class="btn btn--ghost" type="button" onclick="clearFilters()">عرض كل الهدايا</button>` : "");
+    (retry ? `<button class="btn btn--navy" type="button" onclick="location.reload()">${T("إعادة المحاولة")}</button>` : "") +
+    (clear ? `<button class="btn btn--ghost" type="button" onclick="clearFilters()">${T("عرض كل الهدايا")}</button>` : "");
   if (retry) document.getElementById("grid").innerHTML = "";
 }
 
@@ -791,11 +795,11 @@ document.getElementById("search").addEventListener("input", e => {
    ========================================================= */
 function finderSteps(){
   const steps = [];
-  if (state.recipients.length) steps.push({ key:"rec", q:"لمن الهدية؟",
-    opts: state.recipients.map(r => ({ v:r.id, l:r.name_ar })).concat([{ v:"", l:"لأي شخص" }]) });
-  if (state.occasions.length) steps.push({ key:"occ", q:"ما المناسبة؟",
-    opts: state.occasions.map(o => ({ v:o.id, l:o.name_ar })) });
-  steps.push({ key:"budget", q:"كم ميزانيتك تقريباً؟", opts: BUDGETS.map(b => ({ v:b.id, l:b.label })) });
+  if (state.recipients.length) steps.push({ key:"rec", q:T("لمن الهدية؟"),
+    opts: state.recipients.map(r => ({ v:r.id, l:QI18N.name(r) })).concat([{ v:"", l:T("لأي شخص") }]) });
+  if (state.occasions.length) steps.push({ key:"occ", q:T("ما المناسبة؟"),
+    opts: state.occasions.map(o => ({ v:o.id, l:QI18N.name(o) })) });
+  steps.push({ key:"budget", q:T("كم ميزانيتك تقريباً؟"), opts: BUDGETS.map(b => ({ v:b.id, l:b.label })) });
   return steps;
 }
 
@@ -821,10 +825,10 @@ function renderFinder(){
   if (f.step < steps.length){
     const s = steps[f.step];
     body.innerHTML = bars +
-      `<div class="finder__step">السؤال ${f.step + 1} من ${steps.length}</div>
+      `<div class="finder__step">${T("السؤال {a} من {b}", { a: f.step + 1, b: steps.length })}</div>
        <div class="finder__q">${s.q}</div>
        <div class="opts">${s.opts.map(o => `<button type="button" class="opt" data-v="${esc(o.v)}">${esc(o.l)}</button>`).join("")}</div>
-       ${f.step > 0 ? `<button type="button" class="finder__back" id="fBack">رجوع للسؤال السابق</button>` : ""}`;
+       ${f.step > 0 ? `<button type="button" class="finder__back" id="fBack">${T("رجوع للسؤال السابق")}</button>` : ""}`;
     body.querySelectorAll(".opt").forEach(b => b.onclick = () => { f[s.key] = b.dataset.v || null; f.step++; renderFinder(); });
     const back = document.getElementById("fBack"); if (back) back.onclick = () => { f.step--; renderFinder(); };
     return;
@@ -835,16 +839,16 @@ function renderFinder(){
     .filter(Boolean).map(esc).join(" · ");
   body.innerHTML = bars +
     `<div class="finder__step">${summary}</div>
-     <div class="finder__q">${m.exact ? "اخترنا لك " + countWord(m.list.length) : "لم نجد تطابقاً كاملاً، هذه أقرب الخيارات"}</div>
+     <div class="finder__q">${m.exact ? T("اخترنا لك {x}", { x: countWord(m.list.length) }) : T("لم نجد تطابقاً كاملاً، هذه أقرب الخيارات")}</div>
      <div class="matches">${m.list.map(p => `
        <a class="match" href="product.html?id=${encodeURIComponent(p.id)}">
          <span class="match__img ph">${imgUrl(p) ? `<img src="${esc(imgUrl(p))}" alt="" loading="lazy" onerror="this.remove()" />` : ""}</span>
-         <span class="match__name">${esc(p.name_ar)}</span>
-         <span class="match__price">${money(p.price)} د.ع</span>
+         <span class="match__name">${esc(QI18N.name(p))}</span>
+         <span class="match__price">${money(p.price)} ${T("د.ع")}</span>
        </a>`).join("")}</div>
      <div class="finder__actions">
-       ${m.exact && (f.occ || f.rec) ? `<button type="button" class="btn btn--rose" id="fApply">اعرض كل المطابق</button>` : ""}
-       <button type="button" class="btn btn--line" id="fReset">من جديد</button>
+       ${m.exact && (f.occ || f.rec) ? `<button type="button" class="btn btn--rose" id="fApply">${T("اعرض كل المطابق")}</button>` : ""}
+       <button type="button" class="btn btn--line" id="fReset">${T("من جديد")}</button>
      </div>`;
   const apply = document.getElementById("fApply");
   if (apply) apply.onclick = () => {

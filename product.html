@@ -155,6 +155,7 @@
   }
   @media (prefers-reduced-motion:reduce){ *{ transition:none !important; animation:none !important; } }
 </style>
+<script src="i18n.js"></script>
 </head>
 <body>
 
@@ -266,6 +267,7 @@
 
   <div class="toast" id="toast" role="status"></div>
 
+<script>QI18N.apply();</script>
 <script src="cart.js"></script>
 <script src="pgallery.js"></script>
 <script>
@@ -274,7 +276,7 @@
   const IMAGE_BASE = SUPABASE_URL + "/storage/v1/object/public/product-images/";
   const HEADERS = { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY };
   const WISH_KEY = "qadah_wish_v1";
-  const BADGES = { best_seller:"الأكثر طلباً", new:"جديد", premium:"بريميوم" };
+  const BADGES = { best_seller:T("الأكثر طلباً"), new:T("جديد"), premium:T("بريميوم") };
   const $ = (id) => document.getElementById(id);
 
   function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
@@ -303,32 +305,33 @@
 
   function render(p, occasions, recipients){
     current = p;
-    document.title = (p.name_ar || "هدية") + " · قدّاح";
-    $("crumbName").textContent = p.name_ar || "";
+    document.title = (QI18N.name(p) || T("هدية")) + " · " + T("قدّاح");
+    $("crumbName").textContent = QI18N.name(p);
 
     const media = $("pMedia");
     const src = imgUrl(p);
     /* الغلاف + الصور الإضافية (pgallery.js)؛ إن لم يُحمَّل الملف نعرض الغلاف فقط كما كان */
-    if (window.QadahPGallery) QadahPGallery.mount(media, src, p.gallery, p.name_ar);
-    else if (src){ const img = new Image(); img.alt = p.name_ar || ""; img.onload = () => media.prepend(img); img.src = src; }
+    if (window.QadahPGallery) QadahPGallery.mount(media, src, p.gallery, QI18N.name(p));
+    else if (src){ const img = new Image(); img.alt = QI18N.name(p); img.onload = () => media.prepend(img); img.src = src; }
     if (BADGES[p.badge]) media.insertAdjacentHTML("beforeend", `<span class="media__badge ${p.badge === "premium" ? "media__badge--premium" : ""}">${BADGES[p.badge]}</span>`);
 
     const occ = occasions.filter(o => (p.occasion_ids||[]).includes(o.id));
     const rec = recipients.filter(r => (p.recipient_ids||[]).includes(r.id));
     $("pTags").innerHTML =
-      occ.map(o => `<a class="tag" href="index.html#occ=${encodeURIComponent(o.id)}">${esc(o.name_ar)}</a>`).join("") +
-      rec.map(r => `<a class="tag tag--rec" href="index.html#rec=${encodeURIComponent(r.id)}">${esc(r.name_ar)}</a>`).join("");
+      occ.map(o => `<a class="tag" href="index.html#occ=${encodeURIComponent(o.id)}">${esc(QI18N.name(o))}</a>`).join("") +
+      rec.map(r => `<a class="tag tag--rec" href="index.html#rec=${encodeURIComponent(r.id)}">${esc(QI18N.name(r))}</a>`).join("");
 
-    $("pNameAr").textContent = p.name_ar || "";
-    if (p.name_en){ $("pNameEn").textContent = p.name_en; } else { $("pNameEn").style.display = "none"; }
-    $("pPrice").innerHTML = `${money(p.price)} <small>د.ع</small>`;
-    if (p.note && String(p.note).trim()){ $("pNote").textContent = p.note; $("pDescWrap").hidden = false; }
-    $("pCode").textContent = p.code != null ? "رقم الهدية: " + p.code : "";
-    $("waLink").href = "https://wa.me/9647766547149?text=" + encodeURIComponent("مرحباً، عندي سؤال عن: " + (p.name_ar || "") + (p.code != null ? " (رقم " + p.code + ")" : ""));
+    $("pNameAr").textContent = QI18N.name(p);
+    if (p.name_en && !QI18N.en){ $("pNameEn").textContent = p.name_en; } else { $("pNameEn").style.display = "none"; }
+    $("pPrice").innerHTML = `${money(p.price)} <small>${T("د.ع")}</small>`;
+    const note = QI18N.note(p);
+    if (note && String(note).trim()){ $("pNote").textContent = note; $("pNote").dir = "auto"; $("pDescWrap").hidden = false; }
+    $("pCode").textContent = p.code != null ? T("رقم الهدية: {x}", { x: p.code }) : "";
+    $("waLink").href = "https://wa.me/9647766547149?text=" + encodeURIComponent(T("مرحباً، عندي سؤال عن: {x}", { x: QI18N.name(p) }) + (p.code != null ? T(" (رقم {x})", { x: p.code }) : ""));
 
     const wished = readWish().includes(p.id);
     $("wishBtn").setAttribute("aria-pressed", wished);
-    $("wishBtn").setAttribute("aria-label", wished ? "إزالة من المفضلة" : "أضف إلى المفضلة");
+    $("wishBtn").setAttribute("aria-label", wished ? T("إزالة من المفضلة") : T("أضف إلى المفضلة"));
 
     $("loading").style.display = "none";
     $("product").style.display = "grid";
@@ -343,11 +346,11 @@
     list = list.slice(0, 4);
     if (!list.length) return;
     const first = occasions.find(o => myOcc.includes(o.id));
-    if (first) $("relatedTitle").textContent = "هدايا أخرى لـ " + first.name_ar;
+    if (first) $("relatedTitle").textContent = T("هدايا أخرى لـ {x}", { x: QI18N.name(first) });
     $("relatedGrid").innerHTML = list.map(x => `
       <a class="rcard" href="product.html?id=${encodeURIComponent(x.id)}">
         <div class="rcard__img ph">${imgUrl(x) ? `<img src="${esc(imgUrl(x))}" alt="" loading="lazy" onerror="this.remove()" />` : ""}</div>
-        <div class="rcard__b"><div class="rcard__n">${esc(x.name_ar)}</div><div class="rcard__p">${money(x.price)} <small>د.ع</small></div></div>
+        <div class="rcard__b"><div class="rcard__n">${esc(QI18N.name(x))}</div><div class="rcard__p">${money(x.price)} <small>${T("د.ع")}</small></div></div>
       </a>`).join("");
     $("related").hidden = false;
   }
@@ -357,7 +360,7 @@
   $("addToCart").addEventListener("click", () => {
     if (!current) return;
     Cart.add(current.id, qty);
-    toast(`أُضيفت إلى السلة (${qty}) <a href="cart.html">إتمام الطلب</a>`);
+    toast(`${T("أُضيفت إلى السلة ({n})", { n: qty })} <a href="cart.html">${T("إتمام الطلب")}</a>`);
   });
   $("wishBtn").addEventListener("click", () => {
     if (!current) return;
@@ -366,31 +369,31 @@
     writeWish(a);
     const on = i < 0;
     $("wishBtn").setAttribute("aria-pressed", on);
-    $("wishBtn").setAttribute("aria-label", on ? "إزالة من المفضلة" : "أضف إلى المفضلة");
-    toast(on ? `حُفظت في المفضلة <a href="index.html#wish">عرض المفضلة</a>` : "أُزيلت من المفضلة");
+    $("wishBtn").setAttribute("aria-label", on ? T("إزالة من المفضلة") : T("أضف إلى المفضلة"));
+    toast(on ? `${T("حُفظت في المفضلة")} <a href="index.html#wish">${T("عرض المفضلة")}</a>` : T("أُزيلت من المفضلة"));
   });
 
   (async function init(){
     const id = new URLSearchParams(location.search).get("id");
-    if (!id){ showState("الرابط غير مكتمل", "لم تُحدد أي هدية. ارجع واختر هدية."); return; }
+    if (!id){ showState(T("الرابط غير مكتمل"), T("لم تُحدد أي هدية. ارجع واختر هدية.")); return; }
     let product;
     try{
       const rows = await get("catalog_public?id=eq." + encodeURIComponent(id) + "&select=*&limit=1");
       product = rows[0];
     }catch(err){
       console.error(err);
-      showState("تعذّر تحميل الهدية", "حدث خطأ أثناء جلب البيانات. جرّب تحديث الصفحة.");
+      showState(T("تعذّر تحميل الهدية"), T("حدث خطأ أثناء جلب البيانات. جرّب تحديث الصفحة."));
       return;
     }
-    if (!product){ showState("لم نجد هذه الهدية", "الهدية غير موجودة أو لم تعد متوفرة."); return; }
+    if (!product){ showState(T("لم نجد هذه الهدية"), T("الهدية غير موجودة أو لم تعد متوفرة.")); return; }
 
     // المناسبات والهدايا المشابهة اختيارية: لو فشلت تبقى الصفحة تعمل
     let occasions = [], recipients = [], all = [];
     try{
       [occasions, recipients, all] = await Promise.all([
-        get("occasions?select=id,name_ar&is_active=eq.true&order=sort_order.asc"),
-        get("recipients?select=id,name_ar&is_active=eq.true&order=sort_order.asc"),
-        get("catalog_public?select=id,name_ar,price,image_url,featured,occasion_ids,recipient_ids")
+        get("occasions?select=id,name_ar,name_en&is_active=eq.true&order=sort_order.asc"),
+        get("recipients?select=id,name_ar,name_en&is_active=eq.true&order=sort_order.asc"),
+        get("catalog_public?select=id,name_ar,name_en,price,image_url,featured,occasion_ids,recipient_ids")
       ]);
     }catch(e){ console.warn("extras", e); }
     render(product, occasions, recipients);

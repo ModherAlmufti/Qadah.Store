@@ -8,6 +8,7 @@
    - لا أصناف = القسم يبقى مخفياً.
    ========================================================= */
 (function () {
+  var tr = window.T || function (x) { return x; };
   var SPEED = 32;          // بكسل في الثانية
   var RESUME_MS = 2500;    // استئناف الحركة بعد اللمس
   var css = false;
@@ -57,18 +58,19 @@
     var set = items.slice();
     while (set.length < need) set = set.concat(items);
     // المسار باتجاه ltr للتمرير، فنعكس الترتيب: أول صنف يظهر في اليمين، والجديد يدخل من اليسار
-    var one = set.slice().reverse().map(function (p) {
+    var ltr = document.documentElement.dir === "ltr";   // English: first item on the left
+    var one = (ltr ? set.slice() : set.slice().reverse()).map(function (p) {
       var src = img(p);
       return '<a class="qb-item" href="' + esc(href(p)) + '" draggable="false">' +
         '<div class="qb-media">' + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : "") + "</div>" +
-        '<div class="qb-body"><div class="qb-name">' + esc(p.name_ar || p.name_en || "") + "</div>" +
-        '<div class="qb-price">' + price(p) + " <small>د.ع</small></div></div></a>";
+        '<div class="qb-body"><div class="qb-name">' + esc(window.QI18N ? window.QI18N.name(p) : (p.name_ar || p.name_en || "")) + "</div>" +
+        '<div class="qb-price">' + price(p) + " <small>" + tr("د.ع") + "</small></div></div></a>";
     }).join("");
 
     section.classList.add("qb");
     section.innerHTML =
-      '<div class="qb-head"><b>' + esc(o.title || "من تشكيلتنا") + "</b><span>" + esc(o.sub || "اسحب للمزيد") + "</span></div>" +
-      '<div class="qb-scroll" aria-label="أصناف مختارة"><div class="qb-track">' + one + one + "</div></div>";
+      '<div class="qb-head"><b>' + esc(o.title || tr("من تشكيلتنا")) + "</b><span>" + esc(o.sub || tr("اسحب للمزيد")) + "</span></div>" +
+      '<div class="qb-scroll" aria-label="' + tr("أصناف مختارة") + '"><div class="qb-track">' + one + one + "</div></div>";
     section.hidden = false;
     // النسخة الثانية للدوران فقط، لا يقرأها قارئ الشاشة ولا يصلها التبويب
     var all = section.querySelectorAll(".qb-item");
@@ -79,14 +81,14 @@
     var paused = false, holdUntil = 0, visible = true, lastT = 0, acc = 0;
     function half() { return sc.scrollWidth / 2; }
     // نبدأ وأول صنف في أقصى اليمين، والحركة نحو اليمين فتدخل الأصناف التالية من اليسار
-    function start() { sc.scrollLeft = Math.max(0, half() - sc.clientWidth); }
+    function start() { sc.scrollLeft = ltr ? 2 : Math.max(0, half() - sc.clientWidth); }
     function tick(t) {
       if (!lastT) lastT = t;
       var dt = Math.min(64, t - lastT); lastT = t;
       if (!reduce && !paused && visible && !document.hidden && t > holdUntil) {
         acc += SPEED * dt / 1000;
         var step = Math.floor(acc);
-        if (step) { acc -= step; sc.scrollLeft -= step; }
+        if (step) { acc -= step; sc.scrollLeft += ltr ? step : -step; }
       }
       // دوران: إذا وصلنا للبداية نقفز نصف المسافة (نفس المحتوى، لا يلاحظ)
       var h = half();

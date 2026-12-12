@@ -170,6 +170,7 @@
   }
   @media (max-width:520px) { .field-row { grid-template-columns:1fr; } }
 </style>
+<script src="i18n.js"></script>
 </head>
 <body>
 
@@ -368,7 +369,8 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="cart.js"></script>
+  <script>QI18N.apply();</script>
+<script src="cart.js"></script>
   <script src="auth.js"></script>
   <script>
     // ===== الإعداد ===== استخدم نفس القيم الموجودة في index.html / product.html بالضبط.
@@ -413,7 +415,7 @@
 
     function formatPrice(p) {
       if (p == null || isNaN(p)) return "";
-      return new Intl.NumberFormat("en-US").format(p) + " د.ع";
+      return new Intl.NumberFormat("en-US").format(p) + " " + T("د.ع");
     }
 
     // تاريخ اليوم محليًا بصيغة YYYY-MM-DD، لمنع اختيار يوم مضى
@@ -464,7 +466,7 @@
 
       const img = document.createElement("img");
       img.src = p.image_url || FALLBACK_IMG;
-      img.alt = p.name_ar || "";
+      img.alt = QI18N.name(p);
       img.onerror = () => { img.onerror = null; img.src = FALLBACK_IMG; };
 
       const info = document.createElement("div");
@@ -474,14 +476,14 @@
         '<p class="unit"></p>' +
         '<div class="controls">' +
         '  <div class="qty">' +
-        '    <button type="button" data-act="minus" aria-label="إنقاص">−</button>' +
+        '    <button type="button" data-act="minus" aria-label="' + T("إنقاص") + '">−</button>' +
         '    <span class="qval"></span>' +
-        '    <button type="button" data-act="plus" aria-label="زيادة">+</button>' +
+        '    <button type="button" data-act="plus" aria-label="' + T("زيادة") + '">+</button>' +
         '  </div>' +
-        '  <button type="button" class="remove" data-act="remove">حذف</button>' +
+        '  <button type="button" class="remove" data-act="remove">' + T("حذف") + '</button>' +
         '</div>';
-      info.querySelector(".name").textContent = p.name_ar || p.name_en || "منتج";
-      info.querySelector(".unit").textContent = formatPrice(p.price) + " للقطعة";
+      info.querySelector(".name").textContent = QI18N.name(p) || T("منتج");
+      info.querySelector(".unit").textContent = T("{x} للقطعة", { x: formatPrice(p.price) });
       info.querySelector(".qval").textContent = qty;
 
       const total = document.createElement("div");
@@ -561,7 +563,7 @@
 
     function fmtTime(t) { // "14:00:00" -> "2:00 م"
       const h = parseInt(String(t).slice(0, 2), 10), m = String(t).slice(3, 5);
-      return (h % 12 || 12) + ":" + m + " " + (h >= 12 ? "م" : "ص");
+      return (h % 12 || 12) + ":" + m + " " + (h >= 12 ? T("م") : T("ص"));
     }
     function addDays(ymd, n) {
       const d = new Date(ymd + "T12:00:00Z");
@@ -603,7 +605,8 @@
       DELIVERY.govs.forEach((g) => {
         const o = document.createElement("option");
         o.value = g.id;
-        o.textContent = g.is_active ? g.name_ar : g.name_ar + " (قريباً)";
+        o.textContent = g.is_active ? QI18N.name(g) : T("{x} (قريباً)", { x: QI18N.name(g) });
+        o.dataset.ar = g.name_ar; // the address sent to the server stays Arabic
         o.disabled = !g.is_active;
         sel.appendChild(o);
       });
@@ -619,11 +622,11 @@
       sel.innerHTML = "";
       const first = document.createElement("option");
       first.value = "";
-      first.textContent = list.length ? "اختر المنطقة" : "لا توجد مناطق متاحة حالياً";
+      first.textContent = list.length ? T("اختر المنطقة") : T("لا توجد مناطق متاحة حالياً");
       sel.appendChild(first);
       list.forEach((a) => {
         const o = document.createElement("option");
-        o.value = a.id; o.textContent = a.name_ar;
+        o.value = a.id; o.textContent = QI18N.name(a); o.dataset.ar = a.name_ar;
         sel.appendChild(o);
       });
     }
@@ -636,8 +639,8 @@
       const s = DELIVERY.settings, hint = $("sameDayHint");
       if (s && s.same_day_open === false) {
         hint.textContent = s.same_day_enabled === false
-          ? "التوصيل بنفس اليوم غير متاح حالياً، أقرب يوم للتوصيل هو غداً."
-          : "انتهى وقت استقبال طلبات اليوم (آخر موعد " + fmtTime(s.same_day_cutoff) + ")، أقرب يوم للتوصيل هو غداً.";
+          ? T("التوصيل بنفس اليوم غير متاح حالياً، أقرب يوم للتوصيل هو غداً.")
+          : T("انتهى وقت استقبال طلبات اليوم (آخر موعد {x})، أقرب يوم للتوصيل هو غداً.", { x: fmtTime(s.same_day_cutoff) });
         hint.style.display = "";
       } else { hint.style.display = "none"; }
       renderSlots();
@@ -647,25 +650,25 @@
       const sel = $("d_slot"), prev = sel.value, date = $("d_date").value;
       sel.innerHTML = "";
       if (!date) {
-        sel.innerHTML = '<option value="">اختر اليوم أولاً</option>';
+        sel.innerHTML = '<option value="">' + T("اختر اليوم أولاً") + '</option>';
         return;
       }
       const isToday = date === bagToday();
       const nowT = DELIVERY.settings && DELIVERY.settings.now_time;
       const first = document.createElement("option");
-      first.value = ""; first.textContent = "اختر الفترة";
+      first.value = ""; first.textContent = T("اختر الفترة");
       sel.appendChild(first);
       let any = false;
       DELIVERY.slots.forEach((s) => {
         const passed = isToday && nowT && String(s.end_time) <= String(nowT);
         const o = document.createElement("option");
         o.value = s.id;
-        o.textContent = s.name_ar + " (" + fmtTime(s.start_time) + " - " + fmtTime(s.end_time) + ")" + (passed ? " · انتهت" : "");
+        o.textContent = QI18N.name(s) + " (" + fmtTime(s.start_time) + " - " + fmtTime(s.end_time) + ")" + (passed ? " · " + T("انتهت") : "");
         o.disabled = !!passed;
         if (!passed) any = true;
         sel.appendChild(o);
       });
-      if (!DELIVERY.slots.length || !any) first.textContent = "لا توجد فترات متاحة لهذا اليوم";
+      if (!DELIVERY.slots.length || !any) first.textContent = T("لا توجد فترات متاحة لهذا اليوم");
       if (prev && Array.from(sel.options).some((o) => o.value === prev && !o.disabled)) sel.value = prev;
     }
 
@@ -675,16 +678,16 @@
 
     // رسائل أخطاء الخادم بالعربي
     const ORDER_ERRORS = {
-      slot_unavailable: "هذه الفترة لم تعد متاحة. اختر فترة أخرى.",
-      area_unavailable: "هذه المنطقة غير متاحة حالياً. اختر منطقة أخرى.",
-      same_day_unavailable: "التوصيل بنفس اليوم غير متاح حالياً. اختر يوماً آخر.",
-      same_day_cutoff_passed: "انتهى وقت طلبات اليوم. اختر يوم الغد أو بعده.",
-      slot_passed: "انتهت هذه الفترة لليوم. اختر فترة أخرى.",
-      missing_date: "الرجاء اختيار يوم التوصيل.",
-      missing_slot: "الرجاء اختيار فترة التوصيل.",
-      missing_area: "الرجاء اختيار المنطقة.",
-      missing_landmark: "الرجاء كتابة أقرب نقطة دالة.",
-      governorate_unavailable: "هذه المحافظة غير متاحة للتوصيل حالياً.",
+      slot_unavailable: T("هذه الفترة لم تعد متاحة. اختر فترة أخرى."),
+      area_unavailable: T("هذه المنطقة غير متاحة حالياً. اختر منطقة أخرى."),
+      same_day_unavailable: T("التوصيل بنفس اليوم غير متاح حالياً. اختر يوماً آخر."),
+      same_day_cutoff_passed: T("انتهى وقت طلبات اليوم. اختر يوم الغد أو بعده."),
+      slot_passed: T("انتهت هذه الفترة لليوم. اختر فترة أخرى."),
+      missing_date: T("الرجاء اختيار يوم التوصيل."),
+      missing_slot: T("الرجاء اختيار فترة التوصيل."),
+      missing_area: T("الرجاء اختيار المنطقة."),
+      missing_landmark: T("الرجاء كتابة أقرب نقطة دالة."),
+      governorate_unavailable: T("هذه المحافظة غير متاحة للتوصيل حالياً."),
     };
 
     // حسابات الزبائن: تعمل فقط حين يكون QadahAuth.enabled = true في auth.js
@@ -702,7 +705,7 @@
         return true;
       } catch (e) {
         console.error(e);
-        toast("تعذّر التحقق من حسابك. حاول مرة ثانية.");
+        toast(T("تعذّر التحقق من حسابك. حاول مرة ثانية."));
         return false;
       }
     }
@@ -721,7 +724,7 @@
     }
 
     $("checkout").addEventListener("click", () => {
-      if (!Cart.all().length) { toast("السلة فارغة"); return; }
+      if (!Cart.all().length) { toast(T("السلة فارغة")); return; }
       openCheckout();
     });
     $("cancelCheckout").addEventListener("click", closeCheckout);
@@ -731,7 +734,7 @@
 
     // العنوان النصي = المحافظة، المنطقة، التفاصيل + أقرب نقطة دالة (حتى يحفظها الخادم بدون تغيير)
     function composeAddress() {
-      const sel = (id) => { const el = $(id); return el.value ? el.options[el.selectedIndex].textContent.replace(/\s*\(قريباً\)$/, "") : ""; };
+      const sel = (id) => { const el = $(id); return el.value ? (el.options[el.selectedIndex].dataset.ar || "") : ""; };
       const line1 = [sel("d_gov"), sel("d_area"), $("d_address").value.trim()].filter(Boolean).join("، ");
       const lm = $("d_landmark").value.trim();
       return line1 + (lm ? "\nأقرب نقطة دالة: " + lm : "");
@@ -753,7 +756,7 @@
 
     async function confirmOrder() {
       const lines = Cart.all(); // [{ id, qty }] — لا نرسل أي سعر
-      if (!lines.length) { $("formError").textContent = "السلة فارغة"; return; }
+      if (!lines.length) { $("formError").textContent = T("السلة فارغة"); return; }
 
       const payload = {
         items: lines,
@@ -781,29 +784,29 @@
 
       // فحص مبدئي فقط (الخادم يعيد التحقق على أي حال)
       if (!payload.customer.name || !payload.customer.phone) {
-        $("formError").textContent = "الرجاء إدخال الاسم ورقم الهاتف"; return;
+        $("formError").textContent = T("الرجاء إدخال الاسم ورقم الهاتف"); return;
       }
       if (!payload.recipient.name || !payload.recipient.phone) {
-        $("formError").textContent = "الرجاء إدخال اسم المستلم وهاتفه"; return;
+        $("formError").textContent = T("الرجاء إدخال اسم المستلم وهاتفه"); return;
       }
       if (!DELIVERY.loaded) {
-        $("formError").textContent = "خيارات التوصيل غير محمّلة. اضغط إعادة المحاولة أعلاه."; return;
+        $("formError").textContent = T("خيارات التوصيل غير محمّلة. اضغط إعادة المحاولة أعلاه."); return;
       }
-      if (!$("d_gov").value) { $("formError").textContent = "الرجاء اختيار المحافظة"; return; }
-      if (!payload.delivery.area_id) { $("formError").textContent = "الرجاء اختيار المنطقة"; return; }
-      if (!$("d_landmark").value.trim()) { $("formError").textContent = "الرجاء كتابة أقرب نقطة دالة"; return; }
-      if (!payload.delivery.date) { $("formError").textContent = "الرجاء اختيار يوم التوصيل"; return; }
+      if (!$("d_gov").value) { $("formError").textContent = T("الرجاء اختيار المحافظة"); return; }
+      if (!payload.delivery.area_id) { $("formError").textContent = T("الرجاء اختيار المنطقة"); return; }
+      if (!$("d_landmark").value.trim()) { $("formError").textContent = T("الرجاء كتابة أقرب نقطة دالة"); return; }
+      if (!payload.delivery.date) { $("formError").textContent = T("الرجاء اختيار يوم التوصيل"); return; }
       if (payload.delivery.date < minDeliveryDate()) {
-        $("formError").textContent = "اليوم المختار غير متاح. اختر " + (minDeliveryDate() === bagToday() ? "اليوم أو بعده" : "الغد أو بعده"); return;
+        $("formError").textContent = minDeliveryDate() === bagToday() ? T("اليوم المختار غير متاح. اختر اليوم أو بعده") : T("اليوم المختار غير متاح. اختر الغد أو بعده"); return;
       }
-      if (!payload.delivery.slot_id) { $("formError").textContent = "الرجاء اختيار فترة التوصيل"; return; }
+      if (!payload.delivery.slot_id) { $("formError").textContent = T("الرجاء اختيار فترة التوصيل"); return; }
 
       const btn = $("confirmOrder");
       if (btn.disabled) return;
       const label = btn.textContent;
       let redirecting = false;
       btn.disabled = true;
-      btn.textContent = "جارٍ الإرسال…";
+      btn.textContent = T("جارٍ الإرسال…");
       $("formError").textContent = "";
 
       try {
@@ -825,7 +828,7 @@
         if (data.error === "login_required" || data.error === "account_incomplete") { goLogin(); return; }
         if (!res.ok || !data.ok) {
           $("formError").textContent = ORDER_ERRORS[data.error]
-            || ("تعذّر إنشاء الطلب. " + (data.message || ("رمز " + res.status)));
+            || T("تعذّر إنشاء الطلب. {x}", { x: (!(QI18N.en && /[\u0600-\u06FF]/.test(data.message || "")) && data.message) || T("رمز {x}", { x: res.status }) });
           if (ORDER_ERRORS[data.error]) loadDelivery(); // الإعدادات تغيّرت، نحدّث القوائم
           return;
         }
@@ -833,20 +836,20 @@
         reqBody = null; // the next order gets a new id
         if (payEnabled()) {
           // السلة تبقى حتى يتم الدفع، وتُفرّغ في payment.html بعد النجاح
-          btn.textContent = "جارٍ فتح صفحة الدفع…";
+          btn.textContent = T("جارٍ فتح صفحة الدفع…");
           redirecting = true;
           await startPayment(o);
           return;
         }
         Cart.clear();
         $("successCode").textContent = o.order_code;
-        $("successTotal").textContent = "الإجمالي: " + formatPrice(o.total);
+        $("successTotal").textContent = T("الإجمالي: {x}", { x: formatPrice(o.total) });
         $("checkoutForm").style.display = "none";
         $("checkoutSuccess").style.display = "";
-        render(); // الخلفية تصير "السلة فارغة"
+        render(); // الخلفية تصير T("السلة فارغة")
       } catch (err) {
         console.error(err);
-        $("formError").textContent = "خطأ بالاتصال. حاول مرة ثانية.";
+        $("formError").textContent = T("خطأ بالاتصال. حاول مرة ثانية.");
       } finally {
         if (!redirecting) {
           btn.disabled = false;

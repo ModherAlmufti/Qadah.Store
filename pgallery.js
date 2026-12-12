@@ -23,6 +23,7 @@
       ".pg-arrow{display:none;position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#01183a;font-size:20px;line-height:38px;text-align:center;cursor:pointer;box-shadow:0 2px 8px rgba(1,24,58,.15)}" +
       ".pg-arrow[disabled]{opacity:.35;cursor:default}" +
       ".pg-prev{right:12px}.pg-next{left:12px}" +
+      "html[dir=ltr] .pg-prev{right:auto;left:12px}html[dir=ltr] .pg-next{left:auto;right:12px}html[dir=ltr] .pg-count{left:auto;right:12px}" +
       "@media (hover:hover) and (pointer:fine){.pg-arrow{display:block}}";
     document.head.appendChild(s);
   }
@@ -47,20 +48,22 @@
   function mount(box, cover, gallery, alt) {
     if (!box) return;
     injectCSS();
+    var tr = window.T || function (x, v) { return v ? x.replace(/\{(\w+)\}/g, function (m, k) { return v[k]; }) : x; };
+    var ltr = document.documentElement.dir === "ltr";
     var urls = buildList(cover, gallery);
     if (!urls.length) return;
     var n = urls.length, a = escAttr(alt || "");
 
-    var html = '<div class="pg-track" dir="rtl">' + urls.map(function (u, i) {
+    var html = '<div class="pg-track" dir="' + (ltr ? "ltr" : "rtl") + '">' + urls.map(function (u, i) {
       return '<div class="pg-slide"><img src="' + escAttr(u) + '" alt="' + (i === 0 ? a : a + " " + (i + 1)) + '"' +
         (i ? ' loading="lazy"' : "") + ' decoding="async" onerror="this.style.display=\'none\'"></div>';
     }).join("") + "</div>";
 
     if (n > 1) {
-      html += '<button type="button" class="pg-arrow pg-prev" aria-label="الصورة السابقة">&#8250;</button>' +
-              '<button type="button" class="pg-arrow pg-next" aria-label="الصورة التالية">&#8249;</button>' +
+      html += '<button type="button" class="pg-arrow pg-prev" aria-label="' + tr("الصورة السابقة") + '">' + (ltr ? "&#8249;" : "&#8250;") + '</button>' +
+              '<button type="button" class="pg-arrow pg-next" aria-label="' + tr("الصورة التالية") + '">' + (ltr ? "&#8250;" : "&#8249;") + '</button>' +
               '<div class="pg-dots">' + urls.map(function (_, i) {
-                return '<button type="button" class="pg-dot' + (i ? "" : " on") + '" aria-label="الصورة ' + (i + 1) + ' من ' + n + '"></button>';
+                return '<button type="button" class="pg-dot' + (i ? "" : " on") + '" aria-label="' + tr("الصورة {a} من {b}", { a: i + 1, b: n }) + '"></button>';
               }).join("") + "</div>" +
               '<span class="pg-count">1 / ' + n + "</span>";
     }
@@ -103,10 +106,10 @@
       dots[k].addEventListener("click", function () { go(k); });
     })(k);
     track.setAttribute("tabindex", "0");
-    track.setAttribute("aria-label", "صور الهدية، " + n + " صور");
+    track.setAttribute("aria-label", tr("صور الهدية، {n} صور", { n: n }));
     track.addEventListener("keydown", function (e) {
-      if (e.key === "ArrowLeft") { e.preventDefault(); go(cur + 1); }
-      else if (e.key === "ArrowRight") { e.preventDefault(); go(cur - 1); }
+      if (e.key === (ltr ? "ArrowRight" : "ArrowLeft")) { e.preventDefault(); go(cur + 1); }
+      else if (e.key === (ltr ? "ArrowLeft" : "ArrowRight")) { e.preventDefault(); go(cur - 1); }
     });
     paint(0);
   }

@@ -191,6 +191,7 @@
   .auth-step{ display:none; } .auth-step.on{ display:block; }
   .who{ background:var(--cream); border-radius:12px; padding:12px 14px; margin-bottom:14px; font-size:14px; }
 </style>
+<script src="i18n.js"></script>
 </head>
 
 <body>
@@ -323,7 +324,8 @@
     </div>
   </footer>
 
-  <script src="cart.js"></script>
+  <script>QI18N.apply();</script>
+<script src="cart.js"></script>
   <script src="captcha.js"></script>
   <script>QadahCaptcha.autoMount("st_captcha");</script>
   <script src="auth.js"></script>
@@ -342,7 +344,7 @@
       ["stOff","stChoose","stCode","stDetails","stDone"].forEach(function (s) { $(s).classList.toggle("on", s === id); });
     }
     function err(id, t) { $(id).textContent = t || ""; }
-    function busy(btn, on, label) { btn.disabled = on; if (label) btn.textContent = on ? "جارٍ…" : label; }
+    function busy(btn, on, label) { btn.disabled = on; if (label) btn.textContent = on ? T("جارٍ…") : label; }
 
     function setMode(m) {
       mode = m;
@@ -359,7 +361,7 @@
       var left = 60; $("btnResend").disabled = true;
       clearInterval(timer);
       function tick() {
-        $("resendIn").textContent = left > 0 ? "(بعد " + left + " ثانية)" : "";
+        $("resendIn").textContent = left > 0 ? T("(بعد {n} ثانية)", { n: left }) : "";
         if (left <= 0) { clearInterval(timer); $("btnResend").disabled = false; }
         left--;
       }
@@ -373,25 +375,25 @@
       try {
         if (mode === "phone") {
           var p = A.normalizePhone($("in_phone").value);
-          if (!p) { err("err1", "اكتب رقماً عراقياً صحيحاً، مثل 0770 000 0000"); return; }
+          if (!p) { err("err1", T("اكتب رقماً عراقياً صحيحاً، مثل 0770 000 0000")); return; }
           busy(btn, true); await A.sendPhoneCode(p);
           target = p; viaPhone = true;
-          $("codeSub").textContent = "أرسلنا رمزاً من 6 أرقام إلى واتساب على الرقم " + p + ".";
+          $("codeSub").textContent = T("أرسلنا رمزاً من 6 أرقام إلى واتساب على الرقم {x}.", { x: p });
         } else {
           var e = $("in_email").value.trim().toLowerCase();
-          if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { err("err1", "اكتب بريداً صحيحاً"); return; }
+          if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { err("err1", T("اكتب بريداً صحيحاً")); return; }
           busy(btn, true); await A.sendEmailCode(e);
           target = e; viaPhone = false;
-          $("codeSub").textContent = "أرسلنا رمزاً من 6 أرقام إلى " + e + ". افحص أيضاً مجلد الرسائل غير المهمة.";
+          $("codeSub").textContent = T("أرسلنا رمزاً من 6 أرقام إلى {x}. افحص أيضاً مجلد الرسائل غير المهمة.", { x: e });
         }
         $("in_code").value = ""; show("stCode"); startResendTimer(); $("in_code").focus();
-      } catch (ex) { err("err1", QadahCaptcha.isCaptchaError(ex && ex.message) ? "فشل التحقق من أنك لست روبوتاً. أعد المحاولة." : A.arabicError(ex)); }
-      finally { QadahCaptcha.reset(); busy(btn, false, "إرسال الرمز"); }
+      } catch (ex) { err("err1", QadahCaptcha.isCaptchaError(ex && ex.message) ? T("فشل التحقق من أنك لست روبوتاً. أعد المحاولة.") : A.arabicError(ex)); }
+      finally { QadahCaptcha.reset(); busy(btn, false, T("إرسال الرمز")); }
     }
     $("btnSend").onclick = sendCode;
     $("btnResend").onclick = async function () {
       err("err2", "");
-      if (QadahCaptcha.missing()) { err("err2", "للإعادة اضغط رجوع، أكمل التحقق، ثم أرسل الرمز من جديد."); return; }
+      if (QadahCaptcha.missing()) { err("err2", T("للإعادة اضغط رجوع، أكمل التحقق، ثم أرسل الرمز من جديد.")); return; }
       try {
         $("btnResend").disabled = true;
         if (viaPhone) await A.sendPhoneCode(target); else await A.sendEmailCode(target);
@@ -405,7 +407,7 @@
     async function verify() {
       err("err2", "");
       var code = $("in_code").value.trim();
-      if (!/^[0-9]{6}$/.test(code)) { err("err2", "اكتب الرمز المكوّن من 6 أرقام"); return; }
+      if (!/^[0-9]{6}$/.test(code)) { err("err2", T("اكتب الرمز المكوّن من 6 أرقام")); return; }
       var btn = $("btnVerify");
       try {
         busy(btn, true);
@@ -413,7 +415,7 @@
         clearInterval(timer);
         await afterSignIn();
       } catch (ex) { err("err2", A.arabicError(ex)); }
-      finally { busy(btn, false, "تأكيد"); }
+      finally { busy(btn, false, T("تأكيد")); }
     }
     $("btnVerify").onclick = verify;
     $("in_code").addEventListener("keydown", function (e) { if (e.key === "Enter") verify(); });
@@ -460,7 +462,7 @@
       $("in_phone2").value = (acc && acc.phone) || userPhone || "";
       $("phoneField").style.display = viaPhone ? "none" : "";
       $("phoneHint").style.display = viaPhone ? "none" : "";
-      $("detTitle").textContent = acc ? "تعديل بياناتي" : "أكمل بياناتك";
+      $("detTitle").textContent = acc ? T("تعديل بياناتي") : T("أكمل بياناتك");
       show("stDetails"); $("in_name").focus();
     }
 
@@ -468,14 +470,14 @@
       err("err3", "");
       var name = $("in_name").value.trim().replace(/\s+/g, " ");
       var phone = A.normalizePhone($("in_phone2").value);
-      if (name.length < 2) { err("err3", "اكتب اسمك"); return; }
-      if (!phone) { err("err3", "اكتب رقماً عراقياً صحيحاً، مثل 0770 000 0000"); return; }
+      if (name.length < 2) { err("err3", T("اكتب اسمك")); return; }
+      if (!phone) { err("err3", T("اكتب رقماً عراقياً صحيحاً، مثل 0770 000 0000")); return; }
       var btn = $("btnSave");
       try {
         busy(btn, true); await A.saveAccount(name, phone);
         location.href = NEXT;
       } catch (ex) { err("err3", A.arabicError(ex)); }
-      finally { busy(btn, false, "حفظ ومتابعة"); }
+      finally { busy(btn, false, T("حفظ ومتابعة")); }
     };
 
     $("btnEdit").onclick = async function () { var s = await A.session(); showDetails(s, await A.account()); };

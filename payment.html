@@ -86,6 +86,7 @@
   @media (prefers-reduced-motion: reduce){ .spinner{ animation-duration:3s; } }
   .test-note{ background:var(--rose-soft); color:var(--navy); border-radius:12px; padding:10px 14px; font-size:14px; font-weight:700; margin-bottom:16px; text-align:center; }
 </style>
+<script src="i18n.js"></script>
 </head>
 <body>
 
@@ -145,7 +146,8 @@
     </div>
   </footer>
 
-  <script src="cart.js"></script>
+  <script>QI18N.apply();</script>
+<script src="cart.js"></script>
   <script>
     const SUPABASE_URL = "https://tsqkqoibfxachknfmzjj.supabase.co";
     const SUPABASE_KEY = "sb_publishable_JyCAQnMnltVq9nESIZjNew_St2FI6Ch"; // publishable / anon key
@@ -156,7 +158,7 @@
 
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    const fmt = (n) => (n == null || isNaN(n)) ? "" : new Intl.NumberFormat("en-US").format(n) + " د.ع";
+    const fmt = (n) => (n == null || isNaN(n)) ? "" : new Intl.NumberFormat("en-US").format(n) + " " + T("د.ع");
 
     const params = new URLSearchParams(location.search);
 
@@ -198,32 +200,32 @@
       if (!o) return code ? '<div class="pay-code">' + esc(code) + '</div>' : "";
       return '<div class="pay-code">' + esc(o.order_code) + '</div>' + (o.total ? '<div class="pay-total">' + esc(fmt(o.total)) + '</div>' : "");
     }
-    const helpLine = '<p class="help">تحتاج مساعدة؟ واتساب <span class="ltr">' + WHATSAPP + '</span></p>';
+    const helpLine = '<p class="help">' + T("تحتاج مساعدة؟ واتساب") + ' <span class="ltr">' + WHATSAPP + '</span></p>';
 
     function showPaid(o) {
       clearPending();
       if (pending && pending.code === code) Cart.clear(); // only the cart that made this order
       $("card").innerHTML =
-        '<div class="pay-icon ok">✓</div><h1>تم الدفع واستلام طلبك</h1>' +
-        '<p>شكراً لك. نبدأ بتجهيز هديتك الآن.</p>' + orderBlock(o) +
-        '<div class="pay-actions"><a class="btn-primary" href="index.html">متابعة التسوّق</a></div>' + helpLine;
+        '<div class="pay-icon ok">✓</div><h1>' + T("تم الدفع واستلام طلبك") + '</h1>' +
+        '<p>' + T("شكراً لك. نبدأ بتجهيز هديتك الآن.") + '</p>' + orderBlock(o) +
+        '<div class="pay-actions"><a class="btn-primary" href="index.html">' + T("متابعة التسوّق") + '</a></div>' + helpLine;
     }
 
     function showRefunded(o) {
       clearPending();
       $("card").innerHTML =
-        '<div class="pay-icon wait">↺</div><h1>تم استرجاع المبلغ</h1>' +
-        '<p>أُعيد مبلغ هذا الطلب إلى بطاقتك.</p>' + orderBlock(o) +
-        '<div class="pay-actions"><a class="btn-ghost" href="index.html">العودة للرئيسية</a></div>' + helpLine;
+        '<div class="pay-icon wait">↺</div><h1>' + T("تم استرجاع المبلغ") + '</h1>' +
+        '<p>' + T("أُعيد مبلغ هذا الطلب إلى بطاقتك.") + '</p>' + orderBlock(o) +
+        '<div class="pay-actions"><a class="btn-ghost" href="index.html">' + T("العودة للرئيسية") + '</a></div>' + helpLine;
     }
 
     let pollIdx = 0, pollTimer = null;
     function showPending(o) {
       $("card").innerHTML =
         '<div class="pay-icon wait"><div class="spinner" style="width:30px;height:30px"></div></div>' +
-        '<h1>نتأكد من الدفع</h1><p>لم يصلنا تأكيد الدفع بعد. هذا يأخذ لحظات عادةً.</p>' + orderBlock(o) +
-        '<div class="pay-actions"><button class="btn-primary" id="checkBtn" type="button">تحقق من الدفع</button>' +
-        '<button class="btn-ghost" id="payAgain" type="button">لم أكمل الدفع، افتح صفحة الدفع</button></div>' + helpLine;
+        '<h1>' + T("نتأكد من الدفع") + '</h1><p>' + T("لم يصلنا تأكيد الدفع بعد. هذا يأخذ لحظات عادةً.") + '</p>' + orderBlock(o) +
+        '<div class="pay-actions"><button class="btn-primary" id="checkBtn" type="button">' + T("تحقق من الدفع") + '</button>' +
+        '<button class="btn-ghost" id="payAgain" type="button">' + T("لم أكمل الدفع، افتح صفحة الدفع") + '</button></div>' + helpLine;
       $("checkBtn").onclick = () => check(true);
       $("payAgain").onclick = retry;
       if (pollIdx < POLL_AT.length && !pollTimer) {
@@ -235,63 +237,63 @@
 
     function showDeclined(o, note) {
       $("card").innerHTML =
-        '<div class="pay-icon bad">!</div><h1>لم تتم عملية الدفع</h1>' +
-        '<p>لم يُخصم أي مبلغ من بطاقتك. طلبك محفوظ ويمكنك المحاولة مرة ثانية.</p>' + orderBlock(o) +
+        '<div class="pay-icon bad">!</div><h1>' + T("لم تتم عملية الدفع") + '</h1>' +
+        '<p>' + T("لم يُخصم أي مبلغ من بطاقتك. طلبك محفوظ ويمكنك المحاولة مرة ثانية.") + '</p>' + orderBlock(o) +
         (note ? '<p style="font-size:13px">' + esc(note) + '</p>' : "") +
-        '<div class="pay-actions"><button class="btn-primary" id="retryBtn" type="button">إعادة المحاولة</button>' +
-        '<a class="btn-ghost" href="cart.html">العودة إلى السلة</a></div>' + helpLine;
+        '<div class="pay-actions"><button class="btn-primary" id="retryBtn" type="button">' + T("إعادة المحاولة") + '</button>' +
+        '<a class="btn-ghost" href="cart.html">' + T("العودة إلى السلة") + '</a></div>' + helpLine;
       $("retryBtn").onclick = retry;
     }
 
     function showError(title, text) {
       $("card").innerHTML =
         '<div class="pay-icon bad">!</div><h1>' + esc(title) + '</h1><p>' + esc(text) + '</p>' + orderBlock(null) +
-        '<div class="pay-actions"><button class="btn-primary" id="againBtn" type="button">حاول مرة ثانية</button>' +
-        '<a class="btn-ghost" href="index.html">العودة للرئيسية</a></div>' + helpLine;
+        '<div class="pay-actions"><button class="btn-primary" id="againBtn" type="button">' + T("حاول مرة ثانية") + '</button>' +
+        '<a class="btn-ghost" href="index.html">' + T("العودة للرئيسية") + '</a></div>' + helpLine;
       $("againBtn").onclick = () => check(true);
     }
 
     async function check(manual) {
-      if (!code) { showError("لا يوجد طلب", "لم نجد رقم طلب في الرابط."); return; }
-      if (manual) { const b = $("checkBtn") || $("againBtn"); if (b) { b.disabled = true; b.textContent = "جارٍ التحقق…"; } }
+      if (!code) { showError(T("لا يوجد طلب"), T("لم نجد رقم طلب في الرابط.")); return; }
+      if (manual) { const b = $("checkBtn") || $("againBtn"); if (b) { b.disabled = true; b.textContent = T("جارٍ التحقق…"); } }
       let d;
-      try { d = await api("status"); } catch (e) { showError("تعذّر الاتصال", "تحقق من الإنترنت وحاول مرة ثانية."); return; }
+      try { d = await api("status"); } catch (e) { showError(T("تعذّر الاتصال"), T("تحقق من الإنترنت وحاول مرة ثانية.")); return; }
       if (!d.ok) {
-        if (d.error === "order_not_found") showError("لم نجد الطلب", "تأكد من الرابط أو تواصل معنا.");
-        else if (d.error === "payments_disabled") showError("الدفع غير متاح الآن", "طلبك محفوظ، وسنتواصل معك لإتمام الدفع.");
-        else showError("تعذّر التحقق من الدفع", "حاول مرة ثانية بعد قليل.");
+        if (d.error === "order_not_found") showError(T("لم نجد الطلب"), T("تأكد من الرابط أو تواصل معنا."));
+        else if (d.error === "payments_disabled") showError(T("الدفع غير متاح الآن"), T("طلبك محفوظ، وسنتواصل معك لإتمام الدفع."));
+        else showError(T("تعذّر التحقق من الدفع"), T("حاول مرة ثانية بعد قليل."));
         return;
       }
       if (d.state === "paid") return showPaid(d.order);
       if (d.state === "refunded") return showRefunded(d.order);
       if (d.state === "pending") return showPending(d.order);
-      if (d.state === "none" && params.get("e")) return showDeclined(d.order, "تعذّر فتح صفحة الدفع.");
+      if (d.state === "none" && params.get("e")) return showDeclined(d.order, T("تعذّر فتح صفحة الدفع."));
       if (d.state === "none") return showPending(d.order);
       return showDeclined(d.order); // failed / canceled
     }
 
     async function retry() {
       const b = $("retryBtn") || $("payAgain");
-      if (b) { b.disabled = true; b.textContent = "جارٍ فتح صفحة الدفع…"; }
+      if (b) { b.disabled = true; b.textContent = T("جارٍ فتح صفحة الدفع…"); }
       let d;
-      try { d = await api("pay"); } catch (e) { showError("تعذّر الاتصال", "تحقق من الإنترنت وحاول مرة ثانية."); return; }
+      try { d = await api("pay"); } catch (e) { showError(T("تعذّر الاتصال"), T("تحقق من الإنترنت وحاول مرة ثانية.")); return; }
       if (d.ok && d.state === "redirect" && d.paymentUrl) { location.href = d.paymentUrl; return; }
       if (d.ok && d.state === "paid") return showPaid(d.order);
       if (d.error === "busy") { setTimeout(retry, d.retryAfterMs || 2000); return; }
       if (d.error === "link_window_passed" || d.error === "order_not_payable") {
-        showError("لا يمكن دفع هذا الطلب الآن", "تواصل معنا عبر واتساب لإكماله.");
+        showError(T("لا يمكن دفع هذا الطلب الآن"), T("تواصل معنا عبر واتساب لإكماله."));
         return;
       }
-      showDeclined(d.order || null, "تعذّر فتح صفحة الدفع. حاول بعد قليل.");
+      showDeclined(d.order || null, T("تعذّر فتح صفحة الدفع. حاول بعد قليل."));
     }
 
     // ===== التشغيل =====
-    if (testOn) { $("testNote").textContent = "وضع اختبار الدفع مفعّل على هذا الجهاز"; $("testNote").style.display = ""; }
+    if (testOn) { $("testNote").textContent = T("وضع اختبار الدفع مفعّل على هذا الجهاز"); $("testNote").style.display = ""; }
     if (!code && params.has("enable_test")) {
       $("card").innerHTML = '<div class="pay-icon ' + (testOn ? 'ok">✓' : 'wait">–') + '</div><h1>' +
-        (testOn ? "تم تفعيل وضع اختبار الدفع" : "تم إيقاف وضع اختبار الدفع") + '</h1>' +
-        '<p>' + (testOn ? "الطلبات من هذا المتصفح ستنتقل لصفحة الدفع." : "الطلبات من هذا المتصفح لن تمر بالدفع.") + '</p>' +
-        '<div class="pay-actions"><a class="btn-primary" href="index.html">إلى المتجر</a></div>';
+        (testOn ? T("تم تفعيل وضع اختبار الدفع") : T("تم إيقاف وضع اختبار الدفع")) + '</h1>' +
+        '<p>' + (testOn ? T("الطلبات من هذا المتصفح ستنتقل لصفحة الدفع.") : T("الطلبات من هذا المتصفح لن تمر بالدفع.")) + '</p>' +
+        '<div class="pay-actions"><a class="btn-primary" href="index.html">' + T("إلى المتجر") + '</a></div>';
     } else {
       check(false);
     }

@@ -2,6 +2,7 @@
    مفتاح التشغيل: غيّر LOGIN_ENABLED إلى true عند الإطلاق. وهو false الآن، فلا يتغير شيء في المتجر.
    لا يُحمَّل supabase.js إلا عند الحاجة إليه (صفحة الدخول، أو السلة عند فتح إتمام الطلب). */
 (function () {
+  var tr = window.T || function (x) { return x; };
   "use strict";
   var LOGIN_ENABLED = true;
   // للاختبار قبل الإطلاق: في متصفحك فقط، شغّل في الكونسول  localStorage.setItem("qadah_login_test","1")  ثم حدّث الصفحة.
@@ -123,13 +124,13 @@
     var m = String((e && (e.message || e.error_description)) || "").toLowerCase();
     var code = String((e && e.code) || "").toLowerCase();
     if (code === "over_sms_send_rate_limit" || code === "over_email_send_rate_limit" || code === "over_request_rate_limit" || m.indexOf("rate limit") > -1 || m.indexOf("too many") > -1)
-      return "طلبات كثيرة. انتظر دقيقة ثم حاول مرة ثانية.";
+      return tr("طلبات كثيرة. انتظر دقيقة ثم حاول مرة ثانية.");
     if (m.indexOf("expired") > -1 || m.indexOf("invalid") > -1 && m.indexOf("token") > -1 || code === "otp_expired")
-      return "الرمز غير صحيح أو انتهت صلاحيته. اطلب رمزاً جديداً.";
-    if (m.indexOf("invalid phone") > -1 || m.indexOf("invalid name") > -1) return "تأكد من الاسم ورقم الهاتف.";
-    if (m.indexOf("failed to fetch") > -1 || m.indexOf("load_failed") > -1 || m.indexOf("network") > -1) return "تعذّر الاتصال. تحقق من الإنترنت وحاول مرة ثانية.";
-    if (m.indexOf("provider is not enabled") > -1 || m.indexOf("unsupported") > -1) return "هذه الطريقة غير متاحة حالياً.";
-    return "تعذّر إكمال العملية. حاول مرة ثانية.";
+      return tr("الرمز غير صحيح أو انتهت صلاحيته. اطلب رمزاً جديداً.");
+    if (m.indexOf("invalid phone") > -1 || m.indexOf("invalid name") > -1) return tr("تأكد من الاسم ورقم الهاتف.");
+    if (m.indexOf("failed to fetch") > -1 || m.indexOf("load_failed") > -1 || m.indexOf("network") > -1) return tr("تعذّر الاتصال. تحقق من الإنترنت وحاول مرة ثانية.");
+    if (m.indexOf("provider is not enabled") > -1 || m.indexOf("unsupported") > -1) return tr("هذه الطريقة غير متاحة حالياً.");
+    return tr("تعذّر إكمال العملية. حاول مرة ثانية.");
   }
 
   // رابط "الدخول / حسابي" في ترويسة الصفحات (فقط عند التشغيل)
@@ -141,7 +142,7 @@
     a.className = "icon-btn";
     a.href = "login.html?next=" + encodeURIComponent(safeNext(location.pathname.split("/").pop() || "index.html"));
     a.setAttribute("data-login-link", "1");
-    a.setAttribute("aria-label", "الدخول وحسابي");
+    a.setAttribute("aria-label", tr("الدخول وحسابي"));
     a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-5 8-5s6.5 1 8 5"/></svg>';
     box.insertBefore(a, box.firstChild);
   }

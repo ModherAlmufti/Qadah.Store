@@ -57,7 +57,7 @@
     token: get,
     // true عندما يكون CAPTCHA مفعّلاً ولم يكتمل التحقق بعد
     missing: function () { return enabled() && !token; },
-    MESSAGE: 'أكمل خطوة التحقق أولاً ثم أعد المحاولة.',
+    MESSAGE: (window.T || function (x) { return x; })('أكمل خطوة التحقق أولاً ثم أعد المحاولة.'),
     // يرسم الأداة داخل عنصر بهذا المعرّف متى توفر في الصفحة
     autoMount: function (id) {
       function go() { mount(document.getElementById(id)); }
