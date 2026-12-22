@@ -376,9 +376,18 @@
   (async function init(){
     const id = new URLSearchParams(location.search).get("id");
     if (!id){ showState(T("الرابط غير مكتمل"), T("لم تُحدد أي هدية. ارجع واختر هدية.")); return; }
+    // كل الطلبات تنطلق معاً: الهدية تظهر دون انتظار قائمة الهدايا المشابهة
+    const productReq = get("catalog_public?id=eq." + encodeURIComponent(id) + "&select=*&limit=1");
+    // المناسبات والهدايا المشابهة اختيارية: لو فشلت تبقى الصفحة تعمل
+    const warn = e => { console.warn("extras", e); return []; };
+    const tagsReq = Promise.all([
+      get("occasions?select=id,name_ar,name_en&is_active=eq.true&order=sort_order.asc"),
+      get("recipients?select=id,name_ar,name_en&is_active=eq.true&order=sort_order.asc")
+    ]).catch(e => { console.warn("extras", e); return [[], []]; });
+    const allReq = get("catalog_public?select=id,name_ar,name_en,price,image_url,featured,occasion_ids,recipient_ids").catch(warn);
     let product;
     try{
-      const rows = await get("catalog_public?id=eq." + encodeURIComponent(id) + "&select=*&limit=1");
+      const rows = await productReq;
       product = rows[0];
     }catch(err){
       console.error(err);
@@ -387,19 +396,11 @@
     }
     if (!product){ showState(T("لم نجد هذه الهدية"), T("الهدية غير موجودة أو لم تعد متوفرة.")); return; }
 
-    // المناسبات والهدايا المشابهة اختيارية: لو فشلت تبقى الصفحة تعمل
-    let occasions = [], recipients = [], all = [];
-    try{
-      [occasions, recipients, all] = await Promise.all([
-        get("occasions?select=id,name_ar,name_en&is_active=eq.true&order=sort_order.asc"),
-        get("recipients?select=id,name_ar,name_en&is_active=eq.true&order=sort_order.asc"),
-        get("catalog_public?select=id,name_ar,name_en,price,image_url,featured,occasion_ids,recipient_ids")
-      ]);
-    }catch(e){ console.warn("extras", e); }
+    const [occasions, recipients] = await tagsReq;
     render(product, occasions, recipients);
+    const all = await allReq;
     if (all.length) renderRelated(product, all, occasions);
   })();
 </script>
-<script src="auth.js"></script>
 </body>
 </html>

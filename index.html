@@ -487,6 +487,12 @@ async function get(path){
 async function load(){
   renderSkeleton();
   const cols = "id,code,name_ar,name_en,price,category,featured,image_url,occasion_ids,recipient_ids,badge";
+  // كل الطلبات تنطلق معاً حتى لا ينتظر كل طلب الذي قبله. الاختياري منها يرجع null عند الفشل.
+  const optional = path => get(path).catch(() => null);
+  const occReq = optional("occasions?select=id,name_ar,name_en,icon,sort_order&is_active=eq.true&order=sort_order.asc");
+  const recReq = optional("recipients?select=id,name_ar,name_en,icon,sort_order&is_active=eq.true&order=sort_order.asc");
+  const colReq = optional("product_colors?select=id,name_ar,name_en,hex,sort_order&is_active=eq.true&order=sort_order.asc");
+  const catReq = optional("product_categories?select=name_ar," + (QI18N.en ? "name_en," : "") + "sort_order&is_active=eq.true&order=sort_order.asc");
   try{
     // ترتيب العرض من الداشبورد. إن لم تكن أعمدة الترتيب موجودة بعد نرجع للترتيب القديم.
     try{ state.all = await get(`catalog_public?select=${cols},sort_order,in_banner,color_ids&order=sort_order.asc,code.asc`); }
@@ -495,27 +501,18 @@ async function load(){
     showState(T("تعذّر تحميل الهدايا"), T("تحقق من اتصالك بالإنترنت، ثم أعد تحميل الصفحة."), true);
     return;
   }
+  const [o, r, c, k] = await Promise.all([occReq, recReq, colReq, catReq]);
   // المناسبات اختيارية: لو فشل تحميلها تبقى الصفحة تعمل بدون قسم المناسبات
-  try{
-    const [o, r] = await Promise.all([
-      get("occasions?select=id,name_ar,name_en,icon,sort_order&is_active=eq.true&order=sort_order.asc"),
-      get("recipients?select=id,name_ar,name_en,icon,sort_order&is_active=eq.true&order=sort_order.asc")
-    ]);
-    state.occasions = o.filter(x => state.all.some(p => (p.occasion_ids||[]).includes(x.id)));
-    state.recipients = r.filter(x => state.all.some(p => (p.recipient_ids||[]).includes(x.id)));
-  }catch(e){ state.occasions = []; state.recipients = []; }
+  state.occasions = o && r ? o.filter(x => state.all.some(p => (p.occasion_ids||[]).includes(x.id))) : [];
+  state.recipients = o && r ? r.filter(x => state.all.some(p => (p.recipient_ids||[]).includes(x.id))) : [];
   // الألوان اختيارية أيضاً: نعرض فقط الألوان التي لها أصناف
-  try{
-    const c = await get("product_colors?select=id,name_ar,name_en,hex,sort_order&is_active=eq.true&order=sort_order.asc");
-    state.colors = c.filter(x => state.all.some(p => (p.color_ids||[]).includes(x.id)));
-  }catch(e){ state.colors = []; }
+  state.colors = c ? c.filter(x => state.all.some(p => (p.color_ids||[]).includes(x.id))) : [];
   // الأنواع تُدار من الداشبورد (product_categories): نعرض فقط الأنواع الظاهرة التي لها أصناف.
   // إن لم يوجد الجدول بعد نبنيها من الأصناف نفسها.
-  try{
-    const k = await get("product_categories?select=name_ar," + (QI18N.en ? "name_en," : "") + "sort_order&is_active=eq.true&order=sort_order.asc");
+  if (k){
     state.catEn = {}; k.forEach(x => { if (QI18N.en && x.name_en) state.catEn[x.name_ar] = x.name_en; });
     state.cats = k.map(x => x.name_ar).filter(n => state.all.some(p => p.category === n));
-  }catch(e){ state.cats = [...new Set(state.all.map(p => p.category).filter(Boolean))]; }
+  } else state.cats = [...new Set(state.all.map(p => p.category).filter(Boolean))];
 
   if (!state.all.length){ showState(T("لا توجد هدايا حالياً"), T("نجهّز تشكيلتنا، عد قريباً.")); return; }
   readHash();
