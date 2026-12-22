@@ -8,7 +8,7 @@
   var PIXEL_ID = "2420423335427525"; // dataset "Qadah website" (رقم عام)
 
   // تبقى false حتى يُنشر جزء Supabase (SQL ثم الدوال). بعدها فقط اجعلها true.
-  var SERVER_READY = false;
+  var SERVER_READY = true;
 
   var FBCLID_KEY = "qadah_meta_fbclid";
 
