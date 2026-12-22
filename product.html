@@ -156,6 +156,7 @@
   @media (prefers-reduced-motion:reduce){ *{ transition:none !important; animation:none !important; } }
 </style>
 <script src="i18n.js"></script>
+<script src="meta-pixel.js"></script>
 </head>
 <body>
 
@@ -335,6 +336,7 @@
 
     $("loading").style.display = "none";
     $("product").style.display = "grid";
+    window.QadahPixel && QadahPixel.viewContent(p);
   }
 
   function renderRelated(p, all, occasions){
@@ -360,6 +362,7 @@
   $("addToCart").addEventListener("click", () => {
     if (!current) return;
     Cart.add(current.id, qty);
+    window.QadahPixel && QadahPixel.addToCart(current, qty);
     toast(`${T("أُضيفت إلى السلة ({n})", { n: qty })} <a href="cart.html">${T("إتمام الطلب")}</a>`);
   });
   $("wishBtn").addEventListener("click", () => {

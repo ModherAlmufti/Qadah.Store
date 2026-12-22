@@ -171,6 +171,7 @@
   @media (max-width:520px) { .field-row { grid-template-columns:1fr; } }
 </style>
 <script src="i18n.js"></script>
+<script src="meta-pixel.js"></script>
 </head>
 <body>
 
@@ -392,6 +393,7 @@
 
     // ينشئ دفعة للطلب وينقل العميل لصفحة الدفع. أي حالة أخرى تُعرض في payment.html
     async function startPayment(o) {
+      window.QadahPixel && QadahPixel.addPaymentInfo(o);
       try {
         localStorage.setItem(PAY_PENDING_KEY, JSON.stringify({ id: o.id || null, code: o.order_code, total: o.total, at: Date.now() }));
       } catch (e) {}
@@ -716,6 +718,7 @@
       $("checkoutForm").style.display = "";
       $("checkoutSuccess").style.display = "none";
       $("checkoutModal").classList.add("show");
+      window.QadahPixel && QadahPixel.initiateCheckout(Cart.all(), productMap);
       // نحدّث الوقت والفترات كل مرة تُفتح فيها النافذة
       await loadDelivery();
     }
@@ -752,6 +755,12 @@
       const body = JSON.stringify(payload);
       if (body !== reqBody) { reqBody = body; reqId = newUuid(); }
       return reqId;
+    }
+
+    // { meta: { fbp, fbc, event_source_url } } أو لا شيء
+    function metaField() {
+      const meta = window.QadahPixel ? QadahPixel.serverContext() : null;
+      return meta ? { meta } : {};
     }
 
     async function confirmOrder() {
@@ -822,7 +831,7 @@
             apikey: SUPABASE_KEY,
             Authorization: "Bearer " + bearer,
           },
-          body: JSON.stringify(Object.assign({ client_request_id: requestIdFor(payload) }, payload)),
+          body: JSON.stringify(Object.assign({ client_request_id: requestIdFor(payload) }, payload, metaField())),
         });
         const data = await res.json().catch(() => ({}));
         if (data.error === "login_required" || data.error === "account_incomplete") { goLogin(); return; }

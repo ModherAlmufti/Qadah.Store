@@ -87,6 +87,7 @@
   .test-note{ background:var(--rose-soft); color:var(--navy); border-radius:12px; padding:10px 14px; font-size:14px; font-weight:700; margin-bottom:16px; text-align:center; }
 </style>
 <script src="i18n.js"></script>
+<script src="meta-pixel.js"></script>
 </head>
 <body>
 
@@ -203,6 +204,7 @@
     const helpLine = '<p class="help">' + T("تحتاج مساعدة؟ واتساب") + ' <span class="ltr">' + WHATSAPP + '</span></p>';
 
     function showPaid(o) {
+      if (window.QadahPixel && pending && pending.code === code) QadahPixel.purchase(o, Cart.all());
       clearPending();
       if (pending && pending.code === code) Cart.clear(); // only the cart that made this order
       $("card").innerHTML =
