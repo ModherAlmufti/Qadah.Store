@@ -655,6 +655,12 @@
         sel.innerHTML = '<option value="">' + T("اختر اليوم أولاً") + '</option>';
         return;
       }
+      // بعض المتصفحات (خصوصاً على iPhone) تتجاهل min وتسمح باختيار يوم غير متاح
+      if (date < minDeliveryDate()) {
+        const msg = minDeliveryDate() === bagToday() ? T("اليوم المختار غير متاح. اختر اليوم أو بعده") : T("اليوم المختار غير متاح. اختر الغد أو بعده");
+        sel.innerHTML = '<option value="">' + msg + '</option>';
+        return;
+      }
       const isToday = date === bagToday();
       const nowT = DELIVERY.settings && DELIVERY.settings.now_time;
       const first = document.createElement("option");
