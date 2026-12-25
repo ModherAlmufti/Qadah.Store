@@ -100,7 +100,7 @@
     "الرجاء اختيار المنطقة.": "Please choose the area.", "الرجاء كتابة أقرب نقطة دالة.": "Please enter the nearest landmark.",
     "هذه المحافظة غير متاحة للتوصيل حالياً.": "We do not deliver to this governorate yet.",
     "تعذّر التحقق من حسابك. حاول مرة ثانية.": "Could not check your account. Please try again.", "السلة فارغة": "Your cart is empty",
-    "الرجاء إدخال الاسم ورقم الهاتف": "Please enter your name and phone number", "الرجاء إدخال اسم المستلم وهاتفه": "Please enter the recipient's name and phone",
+    "الرجاء إدخال الاسم ورقم الهاتف": "Please enter your name and phone number", "لا تُظهروا اسمي ورقمي وبريدي للمورد": "Do not show my name, phone or email to the supplier", "تبقى بياناتك لدى قدّاح فقط لمتابعة الطلب، ولا يُكتب اسمك على بطاقة الهدية.": "Only Qadah keeps your details, to follow up on the order. Your name will not be written on the gift card.", "الرجاء إدخال اسم المستلم وهاتفه": "Please enter the recipient's name and phone",
     "خيارات التوصيل غير محمّلة. اضغط إعادة المحاولة أعلاه.": "Delivery options have not loaded. Tap Try again above.",
     "الرجاء اختيار المحافظة": "Please choose the governorate", "الرجاء اختيار المنطقة": "Please choose the area",
     "الرجاء كتابة أقرب نقطة دالة": "Please enter the nearest landmark", "الرجاء اختيار يوم التوصيل": "Please choose a delivery day",
