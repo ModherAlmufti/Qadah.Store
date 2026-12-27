@@ -265,6 +265,23 @@
     .help{ padding:24px 20px; }
     .foot-legal{ flex-direction:column; }
   }
+  /* أقسام المناسبات */
+  .grid.grid--sections{ display:block; }
+  .osec{ margin-bottom:40px; }
+  .osec__head{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; }
+  .osec__title{ display:flex; align-items:center; gap:8px; margin:0; font-size:22px; font-weight:800; color:var(--navy); }
+  .osec__title svg{ width:22px; height:22px; flex:none; }
+  .osec__more{ min-height:44px; padding:0 18px; border-radius:999px; border:1px solid var(--navy); background:transparent; color:var(--navy); font:inherit; font-size:14px; font-weight:700; cursor:pointer; white-space:nowrap; }
+  .osec__more:hover{ background:var(--navy); color:var(--cream); }
+  .obanner{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; margin:0 0 40px; padding:24px; border-radius:22px; background:var(--navy); color:var(--cream); }
+  .obanner h3{ margin:0 0 4px; font-size:22px; font-weight:800; }
+  .obanner p{ margin:0; font-size:15px; }
+  .obanner a{ display:inline-flex; align-items:center; min-height:48px; padding:0 22px; border-radius:999px; background:var(--cream); color:var(--navy); font-weight:700; text-decoration:none; }
+  .obanner--soft{ background:var(--sand-soft); color:var(--navy); }
+  .obanner--soft a{ background:var(--navy); color:var(--cream); }
+  .osec__all{ display:flex; justify-content:center; }
+  @media (min-width:821px) and (max-width:1080px){ .osec .grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
   @media (prefers-reduced-motion:reduce){ *{ transition:none !important; scroll-behavior:auto !important; } }
 </style>
 <script src="i18n.js"></script>
@@ -473,7 +490,7 @@ const BUDGETS = [
 ];
 
 const catName = n => (state.catEn && state.catEn[n]) || n;
-const state = { all:[], occasions:[], recipients:[], colors:[], cats:[], occ:"", rec:"", col:"", cat:"", query:"", wishOnly:false,
+const state = { all:[], occasions:[], recipients:[], colors:[], cats:[], occ:"", rec:"", col:"", cat:"", query:"", wishOnly:false, showAll:false,
                 finder:{ step:0, rec:null, occ:null, budget:null } };
 
 /* =========================================================
@@ -520,8 +537,8 @@ async function load(){
   setHero();
   renderBanner();
   renderChips();
-  renderGrid();
   renderFinder();
+  renderGrid();
   updateWishCount();
   // روابط من الصفحات الأخرى (#wish أو #occ=...) تنزل مباشرة لقسم الهدايا
   if (state.wishOnly || state.occ || state.rec || state.col || state.cat) document.getElementById("gifts").scrollIntoView();
@@ -731,13 +748,52 @@ function cardHTML(p){
     </article>`;
 }
 
+/* أقسام المناسبات: تظهر فقط بدون أي فلتر أو بحث */
+const SECTION_SIZE = 4;
+function isFiltered(){ return !!(state.occ || state.rec || state.col || state.cat || state.query.trim() || state.wishOnly); }
+function buildSections(){
+  const used = new Set(), sections = [];
+  state.occasions.forEach(o => {
+    const items = state.all.filter(p => !used.has(p.id) && (p.occasion_ids||[]).includes(o.id)).slice(0, SECTION_SIZE);
+    if (items.length < SECTION_SIZE) return;
+    items.forEach(p => used.add(p.id));
+    sections.push({ occ:o, items });
+  });
+  // "هدايا أخرى": كل ما لا ينتمي لأي مناسبة معروضة (الباقي يظهر من "عرض الكل" في قسمه)
+  const shown = new Set(sections.map(s => s.occ.id));
+  const rest = state.all.filter(p => !used.has(p.id) && !(p.occasion_ids||[]).some(id => shown.has(id)));
+  return { sections, rest };
+}
+function bannerHTML(i){
+  const finder = !document.getElementById("finder").hidden && i % 2 === 0;
+  return finder
+    ? `<aside class="obanner"><div><h3>${T("محتار ماذا تهدي؟")}</h3><p>${T("ثلاثة أسئلة سريعة، ونقترح لك الأنسب.")}</p></div><a href="#finder" data-goto="finder">${T("ساعدني أختار")}</a></aside>`
+    : `<aside class="obanner obanner--soft"><div><h3>${T("بطاقة بكلماتك")}</h3><p>${T("رسالة شخصية مع كل هدية")}</p></div><a href="https://wa.me/9647766547149" target="_blank" rel="noopener">${T("تواصل عبر واتساب")}</a></aside>`;
+}
+function sectionsHTML(data){
+  let out = "", banners = 0;
+  data.sections.forEach((s, i) => {
+    const name = esc(QI18N.name(s.occ));
+    out += `<section class="osec"><div class="osec__head"><h3 class="osec__title">${icon(s.occ.icon)}${name}</h3>
+      <button type="button" class="osec__more" data-more="${esc(s.occ.id)}" aria-label="${T("عرض الكل")}: ${name}">${T("عرض الكل")}</button></div>
+      <div class="grid">${s.items.map(cardHTML).join("")}</div></section>`;
+    const more = i < data.sections.length - 1 || data.rest.length;
+    if (i % 2 === 1 && more) out += bannerHTML(banners++);
+  });
+  if (data.rest.length) out += `<section class="osec"><div class="osec__head"><h3 class="osec__title">${T("هدايا أخرى")}</h3></div>
+    <div class="grid">${data.rest.map(cardHTML).join("")}</div></section>`;
+  return out + `<div class="osec__all"><button type="button" class="btn btn--ghost" data-all="1">${T("عرض كل الهدايا")}</button></div>`;
+}
+
 function renderGrid(){
   const list = visible();
   const grid = document.getElementById("grid");
   grid.classList.remove("skeleton");
   document.getElementById("gridTitle").textContent = gridTitle();
   document.getElementById("count").textContent = countWord(list.length);
-  document.getElementById("clearBtn").hidden = !(state.occ || state.rec || state.col || state.cat || state.query || state.wishOnly);
+  if (isFiltered()) state.showAll = false;
+  document.getElementById("clearBtn").hidden = !(isFiltered() || state.showAll);
+  grid.classList.remove("grid--sections");
 
   if (!list.length){
     grid.innerHTML = "";
@@ -746,6 +802,15 @@ function renderGrid(){
     return;
   }
   document.getElementById("state").hidden = true;
+  if (!isFiltered() && !state.showAll){
+    const data = buildSections();
+    // أقل من قسمين لا يستحق التقسيم: تبقى الشبكة الواحدة
+    if (data.sections.length >= 2){
+      grid.classList.add("grid--sections");
+      grid.innerHTML = sectionsHTML(data);
+      return;
+    }
+  }
   grid.innerHTML = list.map(cardHTML).join("");
 }
 
@@ -759,10 +824,21 @@ document.getElementById("grid").addEventListener("click", e => {
     return;
   }
   const w = e.target.closest("[data-wish]");
-  if (w) toggleWish(w.dataset.wish, w);
+  if (w){ toggleWish(w.dataset.wish, w); return; }
+  const more = e.target.closest("[data-more]"), all = e.target.closest("[data-all]");
+  if (more || all){
+    if (more) state.occ = more.dataset.more; else state.showAll = true;
+    syncHash(); renderChips(); renderGrid();
+    document.getElementById("gifts").scrollIntoView({ behavior:"smooth" });
+    return;
+  }
+  // رابط البانر لمساعد الاختيار: بدون تغيير الـ hash حتى لا يضيع رابط المشاركة
+  const go = e.target.closest("[data-goto]");
+  if (go){ e.preventDefault(); document.getElementById(go.dataset.goto).scrollIntoView({ behavior:"smooth" }); }
 });
 
 function clearFilters(){
+  state.showAll = false;
   state.occ = ""; state.rec = ""; state.col = ""; state.cat = ""; state.query = ""; state.wishOnly = false;
   document.getElementById("search").value = "";
   syncHash(); renderChips(); renderGrid();

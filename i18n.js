@@ -51,7 +51,7 @@
     "لا توجد هدايا في المفضلة بعد": "No favourites yet", "اضغط على القلب في أي هدية لتحفظها هنا.": "Tap the heart on any gift to save it here.",
     "لا توجد هدايا مطابقة": "No matching gifts", "جرّب نوعاً أو مناسبة أو لوناً آخر، أو امسح البحث.": "Try another type, occasion or colour, or clear the search.",
     "أُضيفت «{x}» إلى السلة": "Added “{x}” to your cart", "إتمام الطلب": "Checkout", "تحميل": "Loading", "تحميل اسم الهدية": "Loading gift name",
-    "إعادة المحاولة": "Try again", "عرض كل الهدايا": "Show all gifts",
+    "إعادة المحاولة": "Try again", "عرض كل الهدايا": "Show all gifts", "هدايا أخرى": "More gifts",
     "لمن الهدية؟": "Who is the gift for?", "لأي شخص": "Anyone", "ما المناسبة؟": "What is the occasion?", "كم ميزانيتك تقريباً؟": "What is your rough budget?",
     "السؤال {a} من {b}": "Question {a} of {b}", "رجوع للسؤال السابق": "Back to the previous question",
     "اخترنا لك {x}": "We picked {x} for you", "لم نجد تطابقاً كاملاً، هذه أقرب الخيارات": "No exact match. These are the closest options",
