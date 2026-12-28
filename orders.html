@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>قدّاح · طلباتي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{ --navy:#01183a; --rose:#dca096; --rose-soft:#f4e4df; --clay:#a9584b; --cream-page:#fbf6ee; --cream:#f5ede0; --card:#fffdfa; --ink:#24303c; --muted:#6b645e; --line:#ece2d4; --ok:#2f6b4f; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{ font-family:"Tajawal",system-ui,sans-serif; background:var(--cream-page); color:var(--ink); line-height:1.7; min-height:100vh; }
+  a{ color:inherit; text-decoration:none; }
+  .site-head{ background:var(--cream); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:30; }
+  .head-inner{ max-width:640px; margin:0 auto; padding:0 16px; height:68px; display:flex; align-items:center; gap:12px; }
+  .brand{ display:flex; align-items:center; gap:8px; }
+  .brand img{ width:40px; height:40px; object-fit:contain; }
+  .brand__ar{ font-weight:800; font-size:24px; color:var(--navy); }
+  .head-actions{ display:flex; align-items:center; gap:4px; margin-inline-start:auto; }
+  .icon-btn{ width:44px; height:44px; border-radius:12px; display:inline-flex; align-items:center; justify-content:center; color:var(--navy); }
+  .icon-btn svg{ width:22px; height:22px; }
+  main{ max-width:640px; margin:0 auto; padding:20px 16px 48px; display:flex; flex-direction:column; gap:14px; }
+  h1{ margin:0; font-size:26px; color:var(--navy); }
+  h2{ margin:8px 0 0; font-size:17px; color:var(--navy); }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:20px; padding:16px; display:flex; flex-direction:column; gap:10px; }
+  .row{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+  .muted{ color:var(--muted); font-size:14px; }
+  .code{ font-weight:800; direction:ltr; unicode-bidi:isolate; }
+  .badge{ background:var(--rose-soft); color:#8a4034; border-radius:999px; padding:2px 12px; font-size:13px; font-weight:700; white-space:nowrap; }
+  .badge--ok{ background:#e5efe9; color:var(--ok); }
+  .thumb{ width:64px; height:80px; border-radius:12px; object-fit:cover; background:var(--rose-soft); flex:none; }
+  .btn{ display:flex; align-items:center; justify-content:center; min-height:48px; padding:0 20px; border-radius:999px; border:1.5px solid var(--navy); background:transparent; color:var(--navy); font:inherit; font-weight:700; cursor:pointer; text-align:center; }
+  .btn--main{ background:var(--navy); color:var(--cream); }
+  .more{ color:var(--clay); font-weight:700; font-size:14px; }
+  .note{ background:var(--rose-soft); border-radius:14px; padding:10px 14px; font-size:14px; }
+  .steps{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); text-align:center; font-size:12px; gap:4px; }
+  .step{ display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--muted); }
+  .dot{ width:44px; height:44px; border-radius:50%; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; font-weight:800; }
+  .step.done{ color:var(--ink); } .step.done .dot{ background:var(--ok); border-color:var(--ok); color:#fff; }
+  .step.now{ color:var(--navy); font-weight:700; } .step.now .dot{ background:var(--navy); border-color:var(--navy); color:var(--rose); }
+  .center{ text-align:center; }
+</style>
+</head>
+<body>
+  <header class="site-head">
+    <div class="head-inner">
+      <a class="brand" href="index.html" aria-label="قدّاح، الصفحة الرئيسية">
+        <img src="icon-cream.png" alt="" onerror="this.style.display='none'" />
+        <span class="brand__ar">قدّاح</span>
+      </a>
+      <div class="head-actions"></div>
+    </div>
+  </header>
+  <main id="main" aria-live="polite"><p class="muted center">جارٍ التحميل…</p></main>
+
+<script src="i18n.js"></script>
+<script>QI18N.apply(); document.title = T("قدّاح · طلباتي");</script>
+<script src="cart.js"></script>
+<script src="auth.js"></script>
+<script>
+(function () {
+  "use strict";
+  var WA = "9647766547149";
+  var A = window.QadahAuth, main = document.getElementById("main");
+  var code = new URLSearchParams(location.search).get("order") || "";
+  var orders = null;
+
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"'`]/g, function(c){ return "&#" + c.charCodeAt(0) + ";"; }); }
+  function money(n){ return Number(n || 0).toLocaleString("en-US") + " " + T("د.ع"); }
+  function day(d){ var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ""); return m ? m[3] + "/" + m[2] + "/" + m[1] : ""; }
+  function placed(o){ var d = new Date(o.created_at); return isNaN(d) ? "" : d.toLocaleDateString("en-GB", { timeZone:"Asia/Baghdad" }); }
+  function when(o){ return [day(o.delivery_date) || o.delivery_day, o.delivery_slot].filter(Boolean).join(QI18N.en ? ", " : "، "); }
+  function itemName(i){ return QI18N.en && i.name_en ? i.name_en : i.name; }
+  function title(o){
+    var it = o.items || []; if (!it.length) return "";
+    return itemName(it[0]) + (it.length > 1 ? " " + T("و{n} غيره", { n: it.length - 1 }) : "");
+  }
+  function thumb(o){
+    var u = o.items && o.items[0] && o.items[0].image_url;
+    return /^https:\/\//.test(u || "") ? '<img class="thumb" src="' + esc(u) + '" alt="" />' : '<span class="thumb"></span>';
+  }
+  function unpaid(o){ return o.payment_status === "unpaid" && o.status === "pending"; }
+  function stage(o){
+    if (o.status === "delivered") return 3;
+    if (o.status === "picked_up") return 2;
+    if (o.status === "confirmed" || o.status === "prepared") return 1;
+    return 0;
+  }
+  var STAGES = [T("تم الاستلام"), T("قيد التحضير"), T("في الطريق"), T("تم التوصيل")];
+  var HEAD = [T("استلمنا طلبك"), T("نحضّر هديتك"), T("هديتك في الطريق"), T("تم توصيل هديتك")];
+  function label(o){
+    if (o.status === "cancelled") return T("ملغى");
+    if (unpaid(o)) return T("بانتظار الدفع");
+    return STAGES[stage(o)];
+  }
+  function badge(o){ return '<span class="badge' + (o.status === "delivered" ? " badge--ok" : "") + '">' + label(o) + '</span>'; }
+  function link(o){ return "orders.html?order=" + encodeURIComponent(o.order_code); }
+  function isDone(o){ return o.status === "delivered" || o.status === "cancelled"; }
+
+  function currentCard(o){
+    return '<a class="card" href="' + link(o) + '"><div class="row"><span class="code">' + esc(o.order_code) + '</span>' + badge(o) + '</div>' +
+      '<div class="row" style="justify-content:flex-start">' + thumb(o) + '<div><div><b>' + esc(title(o)) + '</b></div>' +
+      (when(o) ? '<div class="muted">' + T("التوصيل") + ' ' + esc(when(o)) + '</div>' : '') +
+      '<div><b>' + money(o.total) + '</b></div></div></div><span class="more">' + T("تتبع الطلب") + '</span></a>';
+  }
+  function pastCard(o){
+    return '<div class="card"><a class="row" href="' + link(o) + '"><div><div><b>' + esc(title(o)) + '</b></div>' +
+      '<div class="muted"><span class="code">' + esc(o.order_code) + '</span> · ' + placed(o) + '</div></div>' +
+      '<div style="text-align:end">' + badge(o) + '<div><b>' + money(o.total) + '</b></div></div></a>' +
+      '<button type="button" class="btn" data-again="' + esc(o.order_code) + '">' + T("اطلب مرة ثانية") + '</button></div>';
+  }
+
+  function listView(){
+    var cur = orders.filter(function(o){ return !isDone(o); }), past = orders.filter(isDone);
+    var html = '<h1>' + T("طلباتي") + '</h1>';
+    if (!orders.length) return html + '<div class="card center"><p>' + T("لا توجد طلبات على هذا الحساب بعد.") + '</p><a class="btn btn--main" href="index.html#gifts">' + T("تصفّح كل الهدايا") + '</a></div>';
+    if (cur.length) html += '<h2>' + (cur.length > 1 ? T("الطلبات الحالية") : T("الطلب الحالي")) + '</h2>' + cur.map(currentCard).join("");
+    if (past.length) html += '<h2>' + T("طلبات سابقة") + '</h2>' + past.map(pastCard).join("");
+    return html;
+  }
+
+  function trackView(o){
+    var back = '<a class="more" href="orders.html">' + T("رجوع إلى طلباتي") + '</a>';
+    if (!o) return back + '<div class="card center"><p>' + T("لم نجد الطلب") + '</p></div>';
+    var s = stage(o), top;
+    if (o.status === "cancelled") {
+      top = '<div class="card center"><h1>' + T("هذا الطلب ملغى") + '</h1></div>';
+    } else if (unpaid(o)) {
+      top = '<div class="card center"><h1>' + T("بانتظار الدفع") + '</h1><a class="btn btn--main" href="payment.html?order=' + encodeURIComponent(o.order_code) + '">' + T("أكمل الدفع") + '</a></div>';
+    } else {
+      top = '<div class="card"><div class="center"><h1>' + HEAD[s] + '</h1>' + (when(o) ? '<div class="muted">' + T("الموعد") + ': ' + esc(when(o)) + '</div>' : '') + '</div><div class="steps">' +
+        STAGES.map(function(n, i){
+          var c = (i < s || s === 3) ? "done" : (i === s ? "now" : "");
+          return '<div class="step ' + c + '"' + (i === s ? ' aria-current="step"' : '') + '><span class="dot">' + (c === "done" ? "✓" : i + 1) + '</span><span>' + n + '</span></div>';
+        }).join("") + '</div></div>';
+    }
+    function line(k, v){ return v ? '<div class="row"><span class="muted">' + k + '</span><span>' + esc(v) + '</span></div>' : ""; }
+    var place = [o.delivery_governorate, o.delivery_area, o.delivery_address].filter(Boolean).join(QI18N.en ? ", " : "، ");
+    var pay = o.payment_status === "paid" ? '<b style="color:var(--ok)">' + T("مدفوع") + '</b>' : o.payment_status === "refunded" ? '<b>' + T("تم استرجاع المبلغ") + '</b>' : '<b>' + T("غير مدفوع") + '</b>';
+    var help = "https://wa.me/" + WA + "?text=" + encodeURIComponent(T("مرحباً، عندي سؤال عن الطلب {x}", { x: o.order_code }));
+    return back + '<div><span class="code">' + esc(o.order_code) + '</span></div>' + top +
+      '<div class="card"><h2 style="margin:0">' + T("تفاصيل التوصيل") + '</h2>' + line(T("المستلم"), o.recipient_name) + line(T("العنوان"), place) + line(T("الموعد"), when(o)) + '</div>' +
+      '<div class="card"><h2 style="margin:0">' + T("ملخص الطلب") + '</h2>' +
+      (o.items || []).map(function(i){ return '<div class="row"><span>' + esc(itemName(i)) + ' × ' + Number(i.quantity) + '</span><span>' + money(i.line_total) + '</span></div>'; }).join("") +
+      (o.delivery_fee > 0 ? '<div class="row"><span>' + T("أجور التوصيل") + '</span><span>' + money(o.delivery_fee) + '</span></div>' : '') +
+      '<div class="row" style="border-top:1px solid var(--line);padding-top:8px"><b>' + T("الإجمالي") + '</b><b>' + money(o.total) + '</b></div>' +
+      '<div class="row"><span class="muted">' + T("حالة الدفع") + '</span>' + pay + '</div></div>' +
+      '<a class="btn" href="' + help + '" target="_blank" rel="noopener">' + T("تواصل عبر واتساب") + '</a>';
+  }
+
+  function render(){
+    main.innerHTML = code ? trackView(orders.find(function(o){ return o.order_code === code; })) : listView();
+  }
+
+  // اطلب مرة ثانية: نفس الأصناف تُضاف للسلة بالأسعار الحالية، والمستلم والموعد يُكتبان من جديد
+  function again(btn){
+    var o = orders.find(function(x){ return x.order_code === btn.dataset.again; });
+    if (!o) return;
+    var ok = (o.items || []).filter(function(i){ return i.available && i.product_id; });
+    var missing = (o.items || []).filter(function(i){ return !(i.available && i.product_id); });
+    function go(){ ok.forEach(function(i){ Cart.add(i.product_id, i.quantity); }); location.href = "cart.html"; }
+    if (!missing.length) return go();
+    var box = document.createElement("div"); box.className = "note";
+    box.innerHTML = "<div>" + T("غير متوفر حالياً") + ": " + missing.map(function(i){ return esc(itemName(i)); }).join(QI18N.en ? ", " : "، ") + "</div>";
+    if (ok.length) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "btn btn--main"; b.textContent = T("أضف المتوفر إلى السلة"); b.onclick = function(){ b.disabled = true; go(); };
+      box.appendChild(b);
+    }
+    btn.replaceWith(box);
+  }
+  main.addEventListener("click", function(e){ var b = e.target.closest("[data-again]"); if (b) again(b); });
+
+  function toLogin(){ location.replace("login.html?next=" + encodeURIComponent("orders.html" + (code ? "?order=" + encodeURIComponent(code) : ""))); }
+
+  async function load(){
+    try {
+      if (!A.enabled || !(await A.session())) return toLogin();
+      var sb = await A.client();
+      var r = await sb.rpc("my_orders");
+      if (r.error) throw r.error;
+      var changed = JSON.stringify(r.data) !== JSON.stringify(orders);
+      orders = r.data || [];
+      if (changed) render(); // لا نعيد الرسم إذا لم يتغير شيء (حتى لا تختفي رسالة "غير متوفر")
+    } catch (e) {
+      if (orders) return; // فشل التحديث التلقائي: نبقي المعروض
+      main.innerHTML = '<div class="card center"><p>' + T("تعذّر تحميل الطلبات. تحقق من الإنترنت وحاول مرة ثانية.") + '</p><button type="button" class="btn" id="retry">' + T("حاول مرة ثانية") + '</button></div>';
+      document.getElementById("retry").onclick = load;
+    }
+  }
+  load();
+  setInterval(function(){ if (!document.hidden && orders) load(); }, 60000);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden && orders) load(); });
+})();
+</script>
+</body>
+</html>

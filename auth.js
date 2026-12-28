@@ -150,7 +150,7 @@
   else injectHeaderLink();
 
   window.QadahAuth = {
-    enabled: LOGIN_ENABLED, methods: METHODS,
+    enabled: LOGIN_ENABLED, methods: METHODS, client: client,
     normalizePhone: normalizePhone, safeNext: safeNext, arabicError: arabicError,
     session: session, account: account, saveAccount: saveAccount, accessToken: accessToken,
     sendPhoneCode: sendPhoneCode, verifyPhoneCode: verifyPhoneCode,

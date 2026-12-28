@@ -210,7 +210,7 @@
       $("card").innerHTML =
         '<div class="pay-icon ok">✓</div><h1>' + T("تم الدفع واستلام طلبك") + '</h1>' +
         '<p>' + T("شكراً لك. نبدأ بتجهيز هديتك الآن.") + '</p>' + orderBlock(o) +
-        '<div class="pay-actions"><a class="btn-primary" href="index.html">' + T("متابعة التسوّق") + '</a></div>' + helpLine;
+        '<div class="pay-actions">' + (code ? '<a class="btn-primary" href="orders.html?order=' + encodeURIComponent(code) + '">' + T("تتبع الطلب") + '</a>' : "") + '<a class="btn-ghost" href="index.html">' + T("متابعة التسوّق") + '</a></div>' + helpLine;
     }
 
     function showRefunded(o) {
