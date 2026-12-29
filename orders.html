@@ -122,6 +122,20 @@
     return html;
   }
 
+  // "أخبر المستلم": يفتح واتساب المرسل نفسه برسالة جاهزة. لا شيء يُرسل من رقم قدّاح (سياسة Meta).
+  function waNumber(p){
+    var d = String(p || "").replace(/[\u0660-\u0669\u06F0-\u06F9]/g, function(c){ return c.charCodeAt(0) & 15; }).replace(/\D/g, "").replace(/^00/, "");
+    if (/^07\d{9}$/.test(d)) d = "964" + d.slice(1); else if (/^7\d{9}$/.test(d)) d = "964" + d;
+    return /^9647\d{9}$/.test(d) ? d : ""; // رقم غير مفهوم: يختار المرسل جهة الاتصال بنفسه
+  }
+  function tellRecipient(o){
+    if (o.status !== "picked_up") return "";
+    var msg = T("مرحباً {x}، أرسلت لك هدية وهي في الطريق إليك الآن.", { x: o.recipient_name || "" }) +
+      (when(o) ? " " + T("الموعد") + ": " + when(o) : "");
+    return '<a class="btn btn--main" id="tell" href="https://wa.me/' + waNumber(o.recipient_phone) + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">' + T("أخبر المستلم") + '</a>' +
+      '<div class="muted center">' + T("تُرسل من واتسابك وباسمك، بدون السعر.") + '</div>';
+  }
+
   function trackView(o){
     var back = '<a class="more" href="orders.html">' + T("رجوع إلى طلباتي") + '</a>';
     if (!o) return back + '<div class="card center"><p>' + T("لم نجد الطلب") + '</p></div>';
@@ -141,7 +155,7 @@
     var place = [o.delivery_governorate, o.delivery_area, o.delivery_address].filter(Boolean).join(QI18N.en ? ", " : "، ");
     var pay = o.payment_status === "paid" ? '<b style="color:var(--ok)">' + T("مدفوع") + '</b>' : o.payment_status === "refunded" ? '<b>' + T("تم استرجاع المبلغ") + '</b>' : '<b>' + T("غير مدفوع") + '</b>';
     var help = "https://wa.me/" + WA + "?text=" + encodeURIComponent(T("مرحباً، عندي سؤال عن الطلب {x}", { x: o.order_code }));
-    return back + '<div><span class="code">' + esc(o.order_code) + '</span></div>' + top +
+    return back + '<div><span class="code">' + esc(o.order_code) + '</span></div>' + top + tellRecipient(o) +
       '<div class="card"><h2 style="margin:0">' + T("تفاصيل التوصيل") + '</h2>' + line(T("المستلم"), o.recipient_name) + line(T("العنوان"), place) + line(T("الموعد"), when(o)) + '</div>' +
       '<div class="card"><h2 style="margin:0">' + T("ملخص الطلب") + '</h2>' +
       (o.items || []).map(function(i){ return '<div class="row"><span>' + esc(itemName(i)) + ' × ' + Number(i.quantity) + '</span><span>' + money(i.line_total) + '</span></div>'; }).join("") +
