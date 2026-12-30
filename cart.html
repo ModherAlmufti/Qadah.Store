@@ -297,6 +297,8 @@
         <label class="hide-sender" for="c_hide"><input id="c_hide" type="checkbox" /><span>لا تُظهروا اسمي ورقمي وبريدي للمورد</span></label>
         <p class="hide-note">تبقى بياناتك لدى قدّاح فقط لمتابعة الطلب، ولا يُكتب اسمك على بطاقة الهدية.</p>
 
+        <label class="hide-sender" id="waRow" for="c_wa" style="display:none"><input id="c_wa" type="checkbox" /><span>أرسلوا لي تحديثات هذا الطلب على واتساب</span></label>
+
         <div class="form-section-title">بيانات المستلم</div>
         <div class="field-row">
           <div class="field">
@@ -716,6 +718,7 @@
         if (!$("c_email").value) $("c_email").value = acc.email || s.user.email || "";
         $("c_name").readOnly = true; $("c_phone").readOnly = true;
         $("acctNote").style.display = "";
+        $("waRow").style.display = "";
         return true;
       } catch (e) {
         console.error(e);
@@ -773,6 +776,18 @@
     function metaField() {
       const meta = window.QadahPixel ? QadahPixel.serverContext() : null;
       return meta ? { meta } : {};
+    }
+
+    // موافقة الزبون على رسائل حالة الطلب. أي خطأ هنا لا يوقف الطلب ولا الدفع
+    async function saveWaUpdates(code) {
+      if (!(window.QadahAuth && QadahAuth.enabled)) return;
+      try {
+        const sb = await QadahAuth.client();
+        await Promise.race([
+          sb.rpc("set_order_wa_updates", { p_order_code: code, p_on: $("c_wa").checked }),
+          new Promise((done) => setTimeout(done, 4000)),
+        ]);
+      } catch (e) { console.warn(e); }
     }
 
     async function confirmOrder() {
@@ -856,6 +871,7 @@
         }
         const o = data.order;
         reqBody = null; // the next order gets a new id
+        await saveWaUpdates(o.order_code);
         if (payEnabled()) {
           // السلة تبقى حتى يتم الدفع، وتُفرّغ في payment.html بعد النجاح
           btn.textContent = T("جارٍ فتح صفحة الدفع…");
