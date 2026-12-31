@@ -178,7 +178,6 @@
 </head>
 <body>
 
-  <div class="deliverbar">توصيل مجاني للطلبات فوق ١٥٠٬٠٠٠ د.ع · بغداد في نفس اليوم</div>
 
   <header class="site-head">
     <div class="hwrap head-inner">
@@ -790,6 +789,24 @@
       } catch (e) { console.warn(e); }
     }
 
+    // شاشة انتظار بشعار قدّاح إلى أن تفتح صفحة الدفع
+    function showPayLoading() {
+      const el = document.createElement("div");
+      el.id = "payLoading";
+      el.setAttribute("role", "status");
+      el.style.cssText = "position:fixed;inset:0;z-index:9999;background:var(--cream,#fbf7f0);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-weight:700;color:var(--navy)";
+      const img = document.createElement("img");
+      img.src = "icon-cream.png"; img.alt = "قدّاح"; img.width = 120; img.height = 120; img.style.cssText = "border-radius:28px;background:var(--navy)";
+      const text = document.createElement("div");
+      text.textContent = T("جارٍ فتح صفحة الدفع…");
+      el.append(img, text);
+      document.body.appendChild(el);
+    }
+    // الرجوع من صفحة الدفع بزر المتصفح لا يترك الشاشة معلّقة
+    window.addEventListener("pageshow", (e) => {
+      if (e.persisted && document.getElementById("payLoading")) location.reload();
+    });
+
     async function confirmOrder() {
       const lines = Cart.all(); // [{ id, qty }] — لا نرسل أي سعر
       if (!lines.length) { $("formError").textContent = T("السلة فارغة"); return; }
@@ -875,6 +892,7 @@
         if (payEnabled()) {
           // السلة تبقى حتى يتم الدفع، وتُفرّغ في payment.html بعد النجاح
           btn.textContent = T("جارٍ فتح صفحة الدفع…");
+          showPayLoading();
           redirecting = true;
           await startPayment(o);
           return;
