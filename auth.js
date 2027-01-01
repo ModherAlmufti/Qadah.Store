@@ -41,13 +41,32 @@
     return sbPromise;
   }
 
-  // رقم عراقي: يقبل 0770..، 770..، +964.. ويرجع +9647XXXXXXXXX أو null (نفس قاعدة قاعدة البيانات)
-  function normalizePhone(p) {
-    var d = String(p || "").replace(/[^0-9]/g, "");
-    if (d.indexOf("00964") === 0) d = d.slice(5);
-    else if (d.indexOf("964") === 0) d = d.slice(3);
-    else if (d.indexOf("0") === 0) d = d.slice(1);
-    return /^7[0-9]{9}$/.test(d) ? "+964" + d : null;
+  // الدول المسموحة تُقرأ من القاعدة (تُدار من اللوحة). إذا تعذّرت القراءة: العراق فقط.
+  var countries = [{ dial: "964", min_len: 10, max_len: 10, accept: true, whatsapp_code: true }], countriesPromise = null;
+  function loadCountries() {
+    if (!countriesPromise) {
+      countriesPromise = fetch(SUPABASE_URL + "/rest/v1/phone_countries?select=dial,min_len,max_len,accept,whatsapp_code",
+          { headers: { apikey: SUPABASE_KEY } })
+        .then(function (r) { if (!r.ok) throw new Error("countries"); return r.json(); })
+        .then(function (rows) { if (rows.length) countries = rows; })
+        .catch(function () { countriesPromise = null; });
+    }
+    return countriesPromise;
+  }
+
+  // يقبل 0770.. و770.. للعراق، و+مفتاح أو 00مفتاح لغيره. يرجع +<مفتاح><رقم> أو null (نفس قاعدة قاعدة البيانات)
+  // forCode: الدولة يجب أن تستلم رمز واتساب
+  function normalizePhone(p, forCode) {
+    var raw = String(p || "").trim(), d = raw.replace(/[^0-9]/g, ""), intl = raw.charAt(0) === "+";
+    if (d.indexOf("00") === 0) { d = d.slice(2); intl = true; }
+    if (!intl && /^0?7[0-9]{9}$/.test(d)) return "+964" + d.replace(/^0/, "");
+    if (!intl && d.charAt(0) === "0") return null;
+    var c = countries.filter(function (x) { return x.accept && d.indexOf(x.dial) === 0; })
+      .sort(function (a, b) { return b.dial.length - a.dial.length; })[0];
+    if (!c || (forCode && !c.whatsapp_code)) return null;
+    var n = d.slice(c.dial.length).replace(/^0/, "");
+    if (c.dial === "964") return /^7[0-9]{9}$/.test(n) ? "+964" + n : null;
+    return n.length >= c.min_len && n.length <= c.max_len ? "+" + c.dial + n : null;
   }
 
   // يسمح فقط بصفحة من نفس الموقع (يمنع التحويل إلى موقع آخر)
@@ -151,7 +170,7 @@
 
   window.QadahAuth = {
     enabled: LOGIN_ENABLED, methods: METHODS, client: client,
-    normalizePhone: normalizePhone, safeNext: safeNext, arabicError: arabicError,
+    normalizePhone: normalizePhone, loadCountries: loadCountries, safeNext: safeNext, arabicError: arabicError,
     session: session, account: account, saveAccount: saveAccount, accessToken: accessToken,
     sendPhoneCode: sendPhoneCode, verifyPhoneCode: verifyPhoneCode,
     sendEmailCode: sendEmailCode, verifyEmailCode: verifyEmailCode, google: google, signOut: signOut,

@@ -243,6 +243,7 @@
         <div id="boxPhone">
           <div class="field"><label for="in_phone">رقم الهاتف</label>
             <input id="in_phone" class="ltr" type="tel" inputmode="tel" autocomplete="tel" placeholder="0770 000 0000" /></div>
+          <div class="hint">من خارج العراق ابدأ بمفتاح الدولة، مثل +971</div>
           <div class="hint">سنرسل رمز الدخول إلى واتساب على هذا الرقم.</div>
         </div>
         <div id="boxEmail" style="display:none">
@@ -283,7 +284,7 @@
           <input id="in_name" type="text" autocomplete="name" maxlength="80" /></div>
         <div class="field" id="phoneField"><label for="in_phone2">رقم الهاتف <span class="req">*</span></label>
           <input id="in_phone2" class="ltr" type="tel" inputmode="tel" autocomplete="tel" placeholder="0770 000 0000" /></div>
-        <div class="hint" id="phoneHint">نستخدمه للتواصل بخصوص طلبك.</div>
+        <div class="hint" id="phoneHint">نستخدمه للتواصل بخصوص طلبك. من خارج العراق ابدأ بمفتاح الدولة، مثل +971</div>
         <div class="auth-actions">
           <button type="button" class="btn-primary" id="btnSave">حفظ ومتابعة</button>
         </div>
@@ -376,8 +377,9 @@
       if (QadahCaptcha.missing()) { err("err1", QadahCaptcha.MESSAGE); return; }
       try {
         if (mode === "phone") {
-          var p = A.normalizePhone($("in_phone").value);
-          if (!p) { err("err1", T("اكتب رقماً عراقياً صحيحاً، مثل 0770 000 0000")); return; }
+          await A.loadCountries();
+          var p = A.normalizePhone($("in_phone").value, true);
+          if (!p) { err("err1", A.normalizePhone($("in_phone").value) ? T("رمز واتساب غير متاح لهذا الرقم. تأكد منه، أو ادخل بالبريد الإلكتروني أو Google.") : T("اكتب رقماً صحيحاً. للعراق 0770 000 0000، ولغيره ابدأ بمفتاح الدولة مثل +971")); return; }
           busy(btn, true); await A.sendPhoneCode(p);
           target = p; viaPhone = true;
           $("codeSub").textContent = T("أرسلنا رمزاً من 6 أرقام إلى واتساب على الرقم {x}.", { x: p });
@@ -471,9 +473,10 @@
     $("btnSave").onclick = async function () {
       err("err3", "");
       var name = $("in_name").value.trim().replace(/\s+/g, " ");
+      await A.loadCountries();
       var phone = A.normalizePhone($("in_phone2").value);
       if (name.length < 2) { err("err3", T("اكتب اسمك")); return; }
-      if (!phone) { err("err3", T("اكتب رقماً عراقياً صحيحاً، مثل 0770 000 0000")); return; }
+      if (!phone) { err("err3", T("اكتب رقماً صحيحاً. للعراق 0770 000 0000، ولغيره ابدأ بمفتاح الدولة مثل +971")); return; }
       var btn = $("btnSave");
       try {
         busy(btn, true); await A.saveAccount(name, phone);
